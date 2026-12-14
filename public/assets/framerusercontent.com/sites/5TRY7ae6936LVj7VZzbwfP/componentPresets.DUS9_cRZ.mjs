@@ -1,0 +1,2 @@
+import{t as e}from"./rolldown-runtime.Bi-D_2cA.mjs";var t,n;function r(){return(r=e((()=>{t={H3sSTz7TR:{borderRadius:8,bottomLeftRadius:8,bottomRightRadius:8,boxShadow:``,isMixedBorderRadius:!1,isRed:!0,topLeftRadius:8,topRightRadius:8}},n={}})))()}export{r as n,t as r,n as t};
+//# sourceMappingURL=componentPresets.DUS9_cRZ.mjs.map
