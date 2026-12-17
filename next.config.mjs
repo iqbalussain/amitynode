@@ -11,14 +11,6 @@ const nextConfig = {
           destination: "/index.html",
         },
         {
-          source: "/blog",
-          destination: "/blog/index.html",
-        },
-        {
-          source: "/blog/",
-          destination: "/blog/index.html",
-        },
-        {
           source: "/legal-pages/privacy-policy",
           destination: "/legal-pages/privacy-policy/index.html",
         },

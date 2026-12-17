@@ -10,6 +10,22 @@ npm ci
 npm run dev
 ```
 
+## Blog content
+
+The `/blog` listing and `/blog/[slug]` articles read published posts from the
+Sanity project configured in `lib/sanity.ts`. The standalone Sanity Studio is
+in the sibling `amitynode-blog/` folder:
+
+```bash
+cd ..\amitynode-blog
+npm run dev
+```
+
+Create a **Post** in the Studio, choose Blog, News, or Update, fill in its
+required fields, then publish it. Published posts appear on the website without
+a Sanity API token. Optional `NEXT_PUBLIC_SANITY_PROJECT_ID` and
+`NEXT_PUBLIC_SANITY_DATASET` variables can override the project defaults.
+
 ## Build and deploy
 
 ```bash

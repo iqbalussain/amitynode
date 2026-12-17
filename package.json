@@ -12,6 +12,9 @@
     "format:check": "prettier --check . --ignore-unknown"
   },
   "dependencies": {
+    "@portabletext/react": "^8.0.2",
+    "@portabletext/types": "^4.0.3",
+    "@sanity/client": "^8.18.0",
     "next": "^16.5.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
