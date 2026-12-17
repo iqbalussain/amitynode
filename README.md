@@ -1,49 +1,40 @@
-# magical-world-216910.framer.app
+# Amity Node
 
-An exact copy of the published site, in a Next.js project.
+The Amity Node website, built with Next.js and deployed to Cloudflare Workers
+using OpenNext.
+
+## Development
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
-## What this is
+## Build and deploy
 
-Every page is a file under `public/`, copied from the published site and served
-byte for byte by a rewrite in `next.config.mjs`. It renders exactly as Framer
-published it, including the parts a rebuild cannot reach - a WebGL canvas, a
-component driven frame by frame - because nothing here was interpreted.
+```bash
+npm run build
+npm run deploy
+```
 
-3 routes:
+The exported pages in `public/` are served through rewrites in
+`next.config.mjs`. `npm run deploy` builds the OpenNext Worker before deploying
+it with Wrangler.
 
-- `/`
-- `/blog`
-- `/legal-pages/privacy-policy`
+## Formatting
 
-## What this is not
+Run `npm run format` to format project-owned source, HTML, and search metadata,
+or `npm run format:check` to verify formatting. Vendored Framer runtime bundles
+and the generated service worker are excluded.
 
-Source you can edit. The markup is Framer's, minified, alongside its runtime -
-you can host it, put your domain on it and add pages of your own around it, but
-changing the design means changing it in Framer and exporting again.
+## Ownership and third-party notices
 
-## Making it editable anyway
+Original Amity Node content and project-authored work are copyright © 2026
+Amity Node. Authored, designed, and developed by Seyed Ussain Iqbal. See
+`LICENSE` for the scope of this notice.
 
-Two ways. The quick one: export the plugin's React / Next.js tier instead. It
-rebuilds the pages as components with their own stylesheet - readable at once,
-and not pixel-identical.
+Third-party packages, fonts, media, and Framer-generated runtime code are not
+covered by the Amity Node notice. Their respective owners retain their rights,
+and their original license terms apply.
 
-The thorough one: convert this copy by hand. Nothing here is fetched from
-Framer, so the whole site is already in this folder and the work can be done
-offline, at any number of pages, keeping the pixels.
-
-`.claude/skills/framer-export-to-react/SKILL.md` is that second method written
-down: what to keep, what to rebuild, and the question to answer before either.
-That folder is hidden - `ls -a` in a terminal, Shift-Command-. in Finder.
-Open this folder in a coding agent that reads `.claude/skills` - Claude Code
-does - and ask it to make the site editable; it will find the skill on its own.
-Or read it yourself. It is prose, not a script.
-
-## Adding your own pages
-
-Anything you add under `app/` works normally, as long as its route is not one
-of the rewrites above - those are answered by the copy before Next sees them.
+Contact: [seyed@amitynode.com](mailto:seyed@amitynode.com).
