@@ -87,16 +87,6 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
 
   return (
     <div className={styles.page}>
-      <header className={styles.header}>
-        <Link className={styles.brand} href="/">
-          amitynode
-        </Link>
-        <nav className={styles.nav} aria-label="Main navigation">
-          <Link href="/">Home</Link>
-          <Link href="/blog">Insights</Link>
-          <a href="mailto:seyed@amitynode.com">Contact</a>
-        </nav>
-      </header>
 
       <main className={styles.article}>
         <Link className={styles.backLink} href="/blog">
@@ -122,11 +112,6 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
           </div>
         )}
       </main>
-
-      <footer className={styles.footer}>
-        <span>© {new Date().getFullYear()} Amity Node</span>
-        <Link href="/">Back to Amity Node</Link>
-      </footer>
     </div>
   );
 }

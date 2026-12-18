@@ -1,11 +1,8 @@
 .page {
-  --ink: #171a24;
-  --muted: #656b78;
-  --line: #e6e8ed;
-  --accent: #6b5cff;
+  --accent: var(--cyan);
   min-height: 100vh;
   color: var(--ink);
-  background: #fbfbfd;
+  background: var(--bg);
   font-family: Arial, Helvetica, sans-serif;
 }
 
@@ -98,7 +95,7 @@
 
 .filterActive,
 .filter:hover {
-  border-color: var(--ink);
+  border-color: var(--accent);
   color: var(--ink);
 }
 
@@ -109,7 +106,7 @@
   margin-bottom: 3rem;
   border: 1px solid var(--line);
   border-radius: 1.25rem;
-  background: #fff;
+  background: var(--surface);
   color: inherit;
   text-decoration: none;
 }
@@ -121,7 +118,7 @@
   height: 100%;
   min-height: 240px;
   object-fit: cover;
-  background: #f0efff;
+  background: linear-gradient(140deg,#dbeafe,#ede9fe);
 }
 
 .featuredCopy {
@@ -176,7 +173,7 @@
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 1rem;
-  background: #fff;
+  background: var(--surface);
   color: inherit;
   text-decoration: none;
   transition:
@@ -186,7 +183,7 @@
 
 .card:hover,
 .featured:hover {
-  box-shadow: 0 1rem 3rem rgb(24 27 41 / 8%);
+  box-shadow: 0 1rem 3rem rgb(15 40 90 / 18%);
   transform: translateY(-3px);
 }
 
