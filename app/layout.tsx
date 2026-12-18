@@ -4,6 +4,7 @@ import Header from "../components/Header";
 import Footer from "../components/Footer";
 import WhatsAppButton from "../components/WhatsAppButton";
 import GuideMount from "../components/GuideMount";
+import ScrollAnimations from "../components/ScrollAnimations";
 import { site } from "../lib/site";
 import "./globals.css";
 
@@ -26,7 +27,7 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-export const viewport: Viewport = { themeColor: "#f7f9fc", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#f4f1ea", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
@@ -45,6 +46,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <Footer />
         <WhatsAppButton />
         <GuideMount />
+        <ScrollAnimations />
       </body>
     </html>
   );

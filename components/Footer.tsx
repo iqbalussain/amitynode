@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { services, site, whatsappLink } from "../lib/site";
+import Logo from "./Logo";
 
 export default function Footer() {
   return (
@@ -7,7 +8,7 @@ export default function Footer() {
       <div className="wrap">
         <div className="footer-grid">
           <div>
-            <h4>{site.name}</h4>
+            <Logo />
             <p style={{ color: "var(--muted)", lineHeight: 1.7, maxWidth: 360 }}>{site.tagline}</p>
           </div>
           <div>
