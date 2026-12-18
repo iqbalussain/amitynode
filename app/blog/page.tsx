@@ -44,16 +44,6 @@ export default async function BlogPage({
 
   return (
     <div className={styles.page}>
-      <header className={styles.header}>
-        <Link className={styles.brand} href="/">
-          amitynode
-        </Link>
-        <nav className={styles.nav} aria-label="Main navigation">
-          <Link href="/">Home</Link>
-          <Link href="/blog">Insights</Link>
-          <a href="mailto:seyed@amitynode.com">Contact</a>
-        </nav>
-      </header>
 
       <main className={styles.container}>
         <section className={styles.hero}>
@@ -143,11 +133,6 @@ export default async function BlogPage({
           </p>
         )}
       </main>
-
-      <footer className={styles.footer}>
-        <span>© {new Date().getFullYear()} Amity Node</span>
-        <Link href="/">Back to Amity Node</Link>
-      </footer>
     </div>
   );
 }

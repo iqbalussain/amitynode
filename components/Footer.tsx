@@ -1,0 +1,56 @@
+import Link from "next/link";
+import { services, site, whatsappLink } from "../lib/site";
+
+export default function Footer() {
+  return (
+    <footer className="footer">
+      <div className="wrap">
+        <div className="footer-grid">
+          <div>
+            <h4>{site.name}</h4>
+            <p style={{ color: "var(--muted)", lineHeight: 1.7, maxWidth: 360 }}>{site.tagline}</p>
+          </div>
+          <div>
+            <h4>Services</h4>
+            <ul>
+              {services.map((s) => (
+                <li key={s.slug}>
+                  <Link href={`/services/${s.slug}`}>{s.name}</Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h4>Contact</h4>
+            <ul>
+              <li>
+                <a
+                  href={whatsappLink("Hello Amity Node, I have an enquiry.")}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  WhatsApp {site.whatsappDisplay}
+                </a>
+              </li>
+              <li>
+                <a href={`mailto:${site.email}`}>{site.email}</a>
+              </li>
+              <li>
+                <Link href="/quote">Request a Quote</Link>
+              </li>
+              <li>
+                <Link href="/blog">Blog, News &amp; Updates</Link>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div className="footer-bottom">
+          <span>
+            © {new Date().getFullYear()} {site.name}. All rights reserved.
+          </span>
+          <span>Serving Oman &amp; international enquiries</span>
+        </div>
+      </div>
+    </footer>
+  );
+}
