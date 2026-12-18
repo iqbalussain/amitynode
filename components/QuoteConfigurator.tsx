@@ -367,7 +367,7 @@ export default function QuoteConfigurator({ initialService }: { initialService?:
                       step={q.step ?? 1}
                       value={v}
                       style={{
-                        background: `linear-gradient(92deg,#06a8e0,#1663e8 55%,#7c4dff) 0/${pct}% 100% no-repeat, var(--ghost-bg-hover)`,
+                        background: `linear-gradient(92deg,#0f5c5c,#0f5c5c) 0/${pct}% 100% no-repeat, var(--ghost-bg-hover)`,
                       }}
                       onChange={(e) => onChange(Number(e.target.value))}
                     />

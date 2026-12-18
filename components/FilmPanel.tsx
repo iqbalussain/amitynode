@@ -114,7 +114,7 @@ export default function FilmPanel() {
         ctx.arc(dx, dy, 26 * (0.7 + 0.3 * pop), 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
-        ctx.fillStyle = "#35d3ff";
+        ctx.fillStyle = "#4fa8a0";
         ctx.beginPath();
         ctx.arc(dx, dy, 6, 0, Math.PI * 2);
         ctx.fill();
@@ -140,7 +140,7 @@ export default function FilmPanel() {
       rr(px, py, pw, ph, 18);
       ctx.stroke();
       // title bar
-      ["#ff5f57", "#febc2e", "#28c840"].forEach((c, i) => {
+      ["#8a8d90", "#b9b4a6", "#4fa8a0"].forEach((c, i) => {
         ctx.fillStyle = c;
         ctx.beginPath();
         ctx.arc(px + 22 + i * 20, py + 22, 5.5, 0, Math.PI * 2);
@@ -185,8 +185,8 @@ export default function FilmPanel() {
         else ctx.lineTo(x, y);
       });
       const grad = ctx.createLinearGradient(ix, 0, ix + chartW, 0);
-      grad.addColorStop(0, "#35d3ff");
-      grad.addColorStop(1, "#8b5cff");
+      grad.addColorStop(0, "#4fa8a0");
+      grad.addColorStop(1, "#0f5c5c");
       ctx.strokeStyle = grad;
       ctx.lineWidth = 3.4;
       ctx.lineJoin = "round";
@@ -210,7 +210,7 @@ export default function FilmPanel() {
         ctx.fill();
         ctx.strokeStyle = "rgba(148,170,255,.22)";
         ctx.stroke();
-        ctx.fillStyle = "#35d3ff";
+        ctx.fillStyle = "#4fa8a0";
         ctx.beginPath();
         ctx.arc(cardX + 16, cardY + chh / 2, 5, 0, Math.PI * 2);
         ctx.fill();

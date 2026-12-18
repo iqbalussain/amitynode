@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { quoteLink } from "../lib/site";
 import LottiePlayer from "./LottiePlayer";
+import VectorNetwork from "./VectorNetwork";
 
 const words = ["Websites", "Web Apps", "Android Apps", "Automation", "Cloud", "IT Support"];
 
@@ -52,8 +53,8 @@ function NodesCanvas() {
           const d = Math.hypot(a.x - b.x, a.y - b.y);
           if (d < 150) {
             ctx.strokeStyle = dark
-              ? `rgba(80,150,255,${(1 - d / 150) * 0.35})`
-              : `rgba(22,99,232,${(1 - d / 150) * 0.4})`;
+              ? `rgba(79,168,160,${(1 - d / 150) * 0.35})`
+              : `rgba(15,92,92,${(1 - d / 150) * 0.4})`;
             ctx.lineWidth = 1;
             ctx.beginPath();
             ctx.moveTo(a.x, a.y);
@@ -65,14 +66,14 @@ function NodesCanvas() {
         const md = Math.hypot(p.x - mouse.x, p.y - mouse.y);
         if (md < 190) {
           ctx.strokeStyle = dark
-            ? `rgba(53,211,255,${(1 - md / 190) * 0.6})`
-            : `rgba(2,119,182,${(1 - md / 190) * 0.65})`;
+            ? `rgba(79,168,160,${(1 - md / 190) * 0.6})`
+            : `rgba(15,92,92,${(1 - md / 190) * 0.65})`;
           ctx.beginPath();
           ctx.moveTo(p.x, p.y);
           ctx.lineTo(mouse.x, mouse.y);
           ctx.stroke();
         }
-        ctx.fillStyle = dark ? "rgba(160,210,255,.9)" : "rgba(22,99,232,.75)";
+        ctx.fillStyle = dark ? "rgba(160,210,255,.9)" : "rgba(15,92,92,.75)";
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
         ctx.fill();
@@ -115,6 +116,7 @@ export default function Hero() {
   return (
     <section className="hero">
       <NodesCanvas />
+      <VectorNetwork />
       <LottiePlayer src="/lottie/connected-nodes.json" className="hero-lottie" />
       <div className="hero-fade" aria-hidden="true" />
       <div className="wrap hero-in">
