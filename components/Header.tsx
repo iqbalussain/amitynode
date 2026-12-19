@@ -27,14 +27,17 @@ export default function Header() {
           <Link href="/#services" onClick={close}>
             Services
           </Link>
-          <Link href="/#process" onClick={close}>
-            Process
+          <Link href="/about" onClick={close}>
+            About
+          </Link>
+          <Link href="/faq" onClick={close}>
+            FAQ
+          </Link>
+          <Link href="/resources" onClick={close}>
+            Resources
           </Link>
           <Link href="/blog" onClick={close}>
             Blog
-          </Link>
-          <Link href="/quote" onClick={close}>
-            Get a Quote
           </Link>
           <Link className="btn btn-primary" href="/quote" onClick={close}>
             Request a Quote

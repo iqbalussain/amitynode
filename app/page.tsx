@@ -2,12 +2,12 @@ import Link from "next/link";
 import FilmPanel from "../components/FilmPanel";
 import Hero from "../components/Hero";
 import Image from "next/image";
-import LottiePlayer from "../components/LottiePlayer";
 import NetworkVideo, { AllServicesVideo } from "../components/NetworkVideo";
 import Reveal from "../components/Reveal";
 import Showcases from "../components/Showcases";
 import StickyFeatures from "../components/StickyFeatures";
-import ServiceCards from "../components/ServiceCards";
+import BentoServices from "../components/BentoServices";
+import ProductCutouts from "../components/ProductCutouts";
 import { getPosts, type PostSummary } from "../lib/posts";
 import { processSteps, quoteLink, services } from "../lib/site";
 
@@ -50,12 +50,12 @@ export default async function HomePage() {
               Everything your business needs, <span className="grad-text">connected.</span>
             </h2>
             <p className="lead">
-              Eleven services, one team. Tap any card to see that service in motion — or tell us the
+              Eleven services, one team. Tap any service to see it in motion — or tell us the
               goal and we will recommend the right combination. Price to be confirmed after a free
               review of your requirements.
             </p>
           </Reveal>
-          <ServiceCards />
+          <BentoServices />
         </div>
       </section>
 
@@ -81,72 +81,41 @@ export default async function HomePage() {
               support the kit your business runs on.
             </p>
           </Reveal>
-          <div className="gallery">
-            {[
-              {
-                src: "/images/access-point.webp",
-                alt: "Ceiling-mounted wireless access point",
-                title: "Wireless access points",
-                text: "Whole-office Wi-Fi coverage, planned around your floor layout.",
-              },
-              {
-                src: "/images/network-switch.webp",
-                alt: "Managed network switch and router with ethernet cables connected",
-                title: "Switches & routers",
-                text: "Structured cabling and managed switching that stays fast under load.",
-              },
-              {
-                src: "/images/cctv-camera.webp",
-                alt: "Wall-mounted CCTV security camera",
-                title: "CCTV cameras",
-                text: "Clear footage day and night, with secure remote viewing on your phone.",
-              },
-              {
-                src: "/images/devices-dashboard.webp",
-                alt: "Laptop, tablet and phone showing a business dashboard",
-                title: "Apps on every device",
-                text: "Websites and dashboards that work beautifully on phone, tablet and desktop.",
-              },
-            ].map((g, i) => (
-              <Reveal key={g.src} delay={i * 80}>
-                <figure>
-                  <Image
-                    src={g.src}
-                    alt={g.alt}
-                    width={1920}
-                    height={1280}
-                    sizes="(max-width: 960px) 46vw, 300px"
-                  />
-                  <figcaption>
-                    <b>{g.title}</b>
-                    <span>{g.text}</span>
-                  </figcaption>
-                </figure>
-              </Reveal>
-            ))}
-          </div>
+          <ProductCutouts />
 
-          <div className="lottie-strip">
+          <div className="photo-strip">
             {[
               {
-                src: "/lottie/wifi-signal.json",
+                src: "/images/coverage-office-wifi.webp",
+                alt: "People working wirelessly on laptops and a tablet in a bright office beneath a ceiling Wi-Fi access point",
                 title: "Coverage everywhere",
                 text: "Wi-Fi surveyed and positioned so every corner of your premises stays connected.",
               },
               {
-                src: "/lottie/connected-nodes.json",
+                src: "/images/everything-connected-desk.webp",
+                alt: "Laptop showing a business website beside a phone dashboard and tablet calendar on an office desk",
                 title: "Everything connected",
                 text: "Website, apps, cloud, network and CCTV working as one system, not five islands.",
               },
               {
-                src: "/lottie/shield-check.json",
+                src: "/images/secured-supported-monitoring.webp",
+                alt: "Support technician with a headset monitoring live CCTV camera feeds and support tickets on two screens",
                 title: "Secured & supported",
                 text: "Hardened, backed up and maintained — with support on WhatsApp at +968 78301334.",
               },
             ].map((l, i) => (
               <Reveal key={l.src} delay={i * 90}>
-                <div className="lottie-card">
-                  <LottiePlayer src={l.src} className="lottie-box" />
+                <div className="photo-card">
+                  <span className="photo-card-media">
+                    <Image
+                      src={l.src}
+                      alt={l.alt}
+                      width={960}
+                      height={640}
+                      sizes="(max-width: 820px) 92vw, 400px"
+                    />
+                    <span className="card-photo-shine" aria-hidden="true" />
+                  </span>
                   <h3>{l.title}</h3>
                   <p>{l.text}</p>
                 </div>

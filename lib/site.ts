@@ -17,6 +17,9 @@ export const quoteLink = whatsappLink(
 
 export type Service = {
   slug: string;
+  image: string;
+  cutout: string;
+  imageAlt: string;
   name: string;
   short: string;
   description: string;
@@ -26,6 +29,9 @@ export type Service = {
 export const services: Service[] = [
   {
     slug: "websites",
+    cutout: "/images/cutouts/websites.webp",
+    image: "/images/devices-dashboard.webp",
+    imageAlt: "Laptop, tablet and phone showing a business website dashboard",
     name: "Websites",
     short: "Fast, premium business websites that turn visitors into enquiries.",
     description:
@@ -39,6 +45,9 @@ export const services: Service[] = [
   },
   {
     slug: "web-apps",
+    cutout: "/images/cutouts/web-apps.webp",
+    image: "/images/devices-dashboard.webp",
+    imageAlt: "Devices showing a web application dashboard",
     name: "Web Apps",
     short: "Custom web applications and portals built around your workflow.",
     description:
@@ -52,6 +61,9 @@ export const services: Service[] = [
   },
   {
     slug: "android-apps",
+    cutout: "/images/cutouts/android-apps.webp",
+    image: "/images/services/android-apps.webp",
+    imageAlt: "Hand holding an Android phone showing a colourful business app",
     name: "Android Apps",
     short: "Android applications for customers, staff and field teams.",
     description:
@@ -65,6 +77,9 @@ export const services: Service[] = [
   },
   {
     slug: "hosting",
+    cutout: "/images/cutouts/hosting.webp",
+    image: "/images/network-switch.webp",
+    imageAlt: "Managed network switch with connected ethernet cables",
     name: "Hosting",
     short: "Reliable website hosting, domains and business email setup.",
     description:
@@ -78,6 +93,9 @@ export const services: Service[] = [
   },
   {
     slug: "vps-cloud",
+    cutout: "/images/cutouts/vps-cloud.webp",
+    image: "/images/network-switch.webp",
+    imageAlt: "Server network switch with plugged-in ethernet cables and status lights",
     name: "VPS & Cloud",
     short: "VPS and cloud servers configured, secured and maintained.",
     description:
@@ -91,6 +109,9 @@ export const services: Service[] = [
   },
   {
     slug: "repairs-support",
+    cutout: "/images/cutouts/repairs-support.webp",
+    image: "/images/services/repairs-support.webp",
+    imageAlt: "Technician repairing a laptop with a screwdriver",
     name: "Repairs & Support",
     short: "Computer repairs and dependable day-to-day IT support.",
     description:
@@ -104,6 +125,9 @@ export const services: Service[] = [
   },
   {
     slug: "networks-cctv",
+    cutout: "/images/cutouts/networks-cctv.webp",
+    image: "/images/cctv-camera.webp",
+    imageAlt: "CCTV security camera mounted and connected",
     name: "Networks & CCTV",
     short: "Office networks, Wi-Fi and CCTV camera systems.",
     description:
@@ -117,6 +141,9 @@ export const services: Service[] = [
   },
   {
     slug: "business-software",
+    cutout: "/images/cutouts/business-software.webp",
+    image: "/images/services/business-software.webp",
+    imageAlt: "Laptop showing business software charts and reports",
     name: "Business Software",
     short: "Accounting, inventory and custom business software.",
     description:
@@ -130,6 +157,9 @@ export const services: Service[] = [
   },
   {
     slug: "automation",
+    cutout: "/images/cutouts/automation.webp",
+    image: "/images/services/automation.webp",
+    imageAlt: "Laptop, phone and smart devices connected by blue and orange light trails",
     name: "Automation",
     short: "Automate repetitive work with smart digital workflows.",
     description:
@@ -143,6 +173,9 @@ export const services: Service[] = [
   },
   {
     slug: "maintenance",
+    cutout: "/images/cutouts/maintenance.webp",
+    image: "/images/access-point.webp",
+    imageAlt: "Ceiling Wi-Fi access point professionally installed",
     name: "Maintenance",
     short: "Ongoing website, software and IT maintenance plans.",
     description:
@@ -156,6 +189,9 @@ export const services: Service[] = [
   },
   {
     slug: "other",
+    cutout: "/images/cutouts/other.webp",
+    image: "/images/access-point.webp",
+    imageAlt: "Connected office technology with a Wi-Fi access point",
     name: "Other",
     short: "Something else in mind? Tell us what you need.",
     description:
