@@ -1,14 +1,11 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
-import LottiePlayer from "./LottiePlayer";
 import { type Service } from "../lib/site";
 
 /**
- * Service card that flips on click/tap (or Enter/Space) to reveal a small
- * looping Lottie animation for that service, its highlights, and actions.
- * The Lottie player is only mounted the first time the card is opened, and
- * pauses while the card is closed or off-screen.
+ * Service card that flips on click/tap (or Enter/Space) to reveal a realistic
+ * animated photo for that service, its highlights, and actions.
  */
 export default function ServiceCard({
   service,
@@ -39,13 +36,13 @@ export default function ServiceCard({
 
   const onMove = (e: PointerEvent) => {
     const el = ref.current;
-    if (!el || open || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const r = el.getBoundingClientRect();
     const x = (e.clientX - r.left) / r.width;
     const y = (e.clientY - r.top) / r.height;
     el.style.setProperty("--mx", `${x * 100}%`);
     el.style.setProperty("--my", `${y * 100}%`);
-    el.style.transform = `perspective(900px) rotateX(${(0.5 - y) * 6}deg) rotateY(${(x - 0.5) * 6}deg) translateY(-4px)`;
+    if (!open) el.style.transform = `perspective(900px) rotateX(${(0.5 - y) * 6}deg) rotateY(${(x - 0.5) * 6}deg) translateY(-4px)`;
   };
   const onLeave = () => {
     if (ref.current) ref.current.style.transform = "";
@@ -65,10 +62,15 @@ export default function ServiceCard({
           type="button"
           className="card card-face card-front"
           aria-expanded={open}
-          aria-label={`${service.name} — show animation and details`}
+          aria-label={`${service.name} — show photo and details`}
           onClick={onToggle}
           tabIndex={open ? -1 : 0}
         >
+          <span className="card-photo card-cutout" aria-hidden="true"><span className="cutout-orbit-ring" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={service.cutout} alt="" loading="lazy" />
+            <span className="card-cutout-shadow" /><span className="card-photo-shine" />
+          </span>
           <span className="num">{String(index + 1).padStart(2, "0")}</span>
           <h3>{service.name}</h3>
           <p>{service.short}</p>
@@ -88,11 +90,13 @@ export default function ServiceCard({
             ×
           </button>
           {everOpened && (
-            <LottiePlayer
-              src={`/lottie/services/${service.slug}.json`}
-              className="card-lottie"
-              playing={open}
-            />
+            <span className="card-back-photo card-cutout" role="img" aria-label={service.imageAlt}>
+              <span className="card-back-photo-parallax" aria-hidden="true">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={service.cutout} alt="" loading="lazy" />
+              </span>
+              <span className="card-photo-shine" aria-hidden="true" />
+            </span>
           )}
           <h3>{service.name}</h3>
           <ul className="card-highlights">

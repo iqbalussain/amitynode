@@ -42,6 +42,21 @@ export default function Footer() {
               <li>
                 <Link href="/blog">Blog, News &amp; Updates</Link>
               </li>
+              <li>
+                <Link href="/about">About</Link>
+              </li>
+              <li>
+                <Link href="/faq">FAQ</Link>
+              </li>
+              <li>
+                <Link href="/resources">Free IT Checklists</Link>
+              </li>
+              <li>
+                <Link href="/privacy">Privacy Policy</Link>
+              </li>
+              <li>
+                <Link href="/terms">Terms of Service</Link>
+              </li>
             </ul>
           </div>
         </div>

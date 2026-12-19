@@ -15,6 +15,21 @@ import {
 } from "../lib/quote";
 
 const DRAFT_KEY = "amity-quote-draft-v1";
+const STYLE_KEY = "amity-quote-style-v1";
+
+type QuoteStyle = {
+  accent: "blue" | "orange" | "purple" | "black";
+  cardStyle: "flat" | "depth" | "glass";
+  motion: "full" | "calm" | "off";
+  background: "paper" | "dark";
+};
+const DEFAULT_STYLE: QuoteStyle = { accent: "blue", cardStyle: "depth", motion: "full", background: "paper" };
+const ACCENTS: { id: QuoteStyle["accent"]; label: string; value: string }[] = [
+  { id: "blue", label: "Blue", value: "#0b4fd8" },
+  { id: "orange", label: "Orange", value: "#ea580c" },
+  { id: "purple", label: "Logo Purple", value: "#6d28d9" },
+  { id: "black", label: "Black", value: "#0a0a0a" },
+];
 const STEP_NAMES = ["Service", "Project details", "Preferences", "Your details", "Review"];
 
 /* Small stroke icons for the progress steps (decorative). */
@@ -82,6 +97,9 @@ export default function QuoteConfigurator({ initialService }: { initialService?:
   const [hoveredService, setHoveredService] = useState<string>("");
   const [shakeCount, setShakeCount] = useState(0);
   const [summaryPulse, setSummaryPulse] = useState(false);
+  const [quoteStyle, setQuoteStyle] = useState<QuoteStyle>(DEFAULT_STYLE);
+  const [customizeOpen, setCustomizeOpen] = useState(false);
+  const [styleLoaded, setStyleLoaded] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const firstStepRender = useRef(true);
 
@@ -127,6 +145,51 @@ export default function QuoteConfigurator({ initialService }: { initialService?:
     setDraftLoaded(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  /* Restore the visitor's quote-page style customization. */
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(STYLE_KEY);
+      if (raw) {
+        const saved = JSON.parse(raw) as Partial<QuoteStyle>;
+        setQuoteStyle({
+          accent: ACCENTS.some((a) => a.id === saved.accent) ? (saved.accent as QuoteStyle["accent"]) : DEFAULT_STYLE.accent,
+          cardStyle: ["flat", "depth", "glass"].includes(saved.cardStyle ?? "") ? (saved.cardStyle as QuoteStyle["cardStyle"]) : DEFAULT_STYLE.cardStyle,
+          motion: ["full", "calm", "off"].includes(saved.motion ?? "") ? (saved.motion as QuoteStyle["motion"]) : DEFAULT_STYLE.motion,
+          background: saved.background === "dark" ? "dark" : "paper",
+        });
+      }
+    } catch { /* style is best-effort */ }
+    setStyleLoaded(true);
+  }, []);
+  useEffect(() => {
+    if (!styleLoaded) return;
+    try { localStorage.setItem(STYLE_KEY, JSON.stringify(quoteStyle)); } catch { /* ignore */ }
+  }, [styleLoaded, quoteStyle]);
+
+  /* 3D tilt following the pointer; disabled for motion Off / reduced motion. */
+  const tiltHandlers = (maxDeg: number) => ({
+    onPointerMove: (e: React.PointerEvent<HTMLElement>) => {
+      if (quoteStyle.motion === "off") return;
+      if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const el = e.currentTarget;
+      const r = el.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width - 0.5;
+      const py = (e.clientY - r.top) / r.height - 0.5;
+      const deg = quoteStyle.motion === "calm" ? maxDeg / 2.5 : maxDeg;
+      el.style.setProperty("--q-rx", `${(-py * deg).toFixed(2)}deg`);
+      el.style.setProperty("--q-ry", `${(px * deg).toFixed(2)}deg`);
+      el.style.setProperty("--q-mx", `${((px + 0.5) * 100).toFixed(1)}%`);
+      el.style.setProperty("--q-my", `${((py + 0.5) * 100).toFixed(1)}%`);
+      el.classList.add("is-tilting");
+    },
+    onPointerLeave: (e: React.PointerEvent<HTMLElement>) => {
+      const el = e.currentTarget;
+      el.style.setProperty("--q-rx", "0deg");
+      el.style.setProperty("--q-ry", "0deg");
+      el.classList.remove("is-tilting");
+    },
+  });
 
   /* Persist non-sensitive selections as a draft. */
   useEffect(() => {
@@ -367,7 +430,7 @@ export default function QuoteConfigurator({ initialService }: { initialService?:
                       step={q.step ?? 1}
                       value={v}
                       style={{
-                        background: `linear-gradient(92deg,#0f5c5c,#0f5c5c) 0/${pct}% 100% no-repeat, var(--ghost-bg-hover)`,
+                        background: `linear-gradient(92deg,var(--q-accent),var(--q-accent)) 0/${pct}% 100% no-repeat, var(--ghost-bg-hover)`,
                       }}
                       onChange={(e) => onChange(Number(e.target.value))}
                     />
@@ -463,8 +526,46 @@ export default function QuoteConfigurator({ initialService }: { initialService?:
     </>
   );
 
+  const customizeGroup = <K extends keyof QuoteStyle>(
+    label: string,
+    key: K,
+    options: { value: QuoteStyle[K]; label: string }[],
+  ) => (
+    <div className="quote-custom-group" role="group" aria-label={label}>
+      <span className="quote-custom-label">{label}</span>
+      <div className="quote-custom-options">
+        {options.map((o) => (
+          <button
+            key={String(o.value)}
+            type="button"
+            className={`quote-custom-btn${quoteStyle[key] === o.value ? " active" : ""}`}
+            aria-pressed={quoteStyle[key] === o.value}
+            onClick={() => setQuoteStyle((prev) => ({ ...prev, [key]: o.value }))}
+          >
+            {o.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+
   return (
-    <div className="quote-layout">
+    <div
+      className="quote-layout"
+      data-q-accent={quoteStyle.accent}
+      data-q-card={quoteStyle.cardStyle}
+      data-q-motion={quoteStyle.motion}
+      data-q-bg={quoteStyle.background}
+      style={{ "--q-accent": (ACCENTS.find((a) => a.id === quoteStyle.accent) ?? ACCENTS[0]).value } as React.CSSProperties}
+    >
+      <div className="quote-depth-bg" aria-hidden="true">
+        <span className="quote-depth-grid" />
+        <span className="quote-depth-ring ring-a" />
+        <span className="quote-depth-ring ring-b" />
+        <span className="quote-depth-node node-a" />
+        <span className="quote-depth-node node-b" />
+        <span className="quote-depth-node node-c" />
+      </div>
       <svg className="quote-wires" viewBox="0 0 1200 800" preserveAspectRatio="none" aria-hidden="true">
         <path d="M-40 140 C 260 60, 420 300, 700 210 S 1120 120, 1260 220" />
         <path d="M-40 520 C 300 420, 480 660, 780 540 S 1120 460, 1260 560" />
@@ -479,6 +580,62 @@ export default function QuoteConfigurator({ initialService }: { initialService?:
         Step {step + 1} of {STEP_NAMES.length}: {STEP_NAMES[step]}
       </p>
       <div className="quote-main">
+        <div className="quote-toolbar">
+          <span className="quote-toolbar-hint" aria-hidden="true">
+            <span className="quote-toolbar-dot" /> Interactive configurator
+          </span>
+          <button
+            type="button"
+            className="quote-customize-toggle"
+            aria-expanded={customizeOpen}
+            aria-controls="quote-customize-panel"
+            onClick={() => setCustomizeOpen((v) => !v)}
+          >
+            <span aria-hidden="true">✦</span> Customize
+          </button>
+        </div>
+        {customizeOpen && (
+          <div className="quote-customize" id="quote-customize-panel">
+            <div className="quote-custom-group" role="group" aria-label="Accent colour">
+              <span className="quote-custom-label">Accent colour</span>
+              <div className="quote-custom-options">
+                {ACCENTS.map((a) => (
+                  <button
+                    key={a.id}
+                    type="button"
+                    className={`quote-custom-btn quote-swatch${quoteStyle.accent === a.id ? " active" : ""}`}
+                    aria-pressed={quoteStyle.accent === a.id}
+                    onClick={() => setQuoteStyle((prev) => ({ ...prev, accent: a.id }))}
+                  >
+                    <span className="quote-swatch-dot" style={{ background: a.value }} aria-hidden="true" />
+                    {a.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            {customizeGroup("Card style", "cardStyle", [
+              { value: "flat", label: "Flat" },
+              { value: "depth", label: "3D Depth" },
+              { value: "glass", label: "Glass" },
+            ])}
+            {customizeGroup("Motion", "motion", [
+              { value: "full", label: "Full" },
+              { value: "calm", label: "Calm" },
+              { value: "off", label: "Off" },
+            ])}
+            {customizeGroup("Background", "background", [
+              { value: "paper", label: "White" },
+              { value: "dark", label: "Dark" },
+            ])}
+            <button
+              type="button"
+              className="quote-custom-reset"
+              onClick={() => setQuoteStyle(DEFAULT_STYLE)}
+            >
+              Reset style
+            </button>
+          </div>
+        )}
         <ol className="quote-progress" aria-label="Quote progress">
           {STEP_NAMES.map((name, i) => (
             <li
@@ -506,6 +663,19 @@ export default function QuoteConfigurator({ initialService }: { initialService?:
           aria-label={`Step ${step + 1} of ${STEP_NAMES.length}: ${STEP_NAMES[step]}`}
         >
           <span style={{ width: `${((step + 1) / STEP_NAMES.length) * 100}%` }} />
+          <span
+            className="quote-progress-node"
+            aria-hidden="true"
+            style={{ left: `${((step + 1) / STEP_NAMES.length) * 100}%` }}
+          />
+          {STEP_NAMES.map((name, i) => (
+            <span
+              key={name}
+              className={`quote-progress-seg${i <= step ? " lit" : ""}`}
+              aria-hidden="true"
+              style={{ left: `${((i + 1) / STEP_NAMES.length) * 100}%` }}
+            />
+          ))}
         </div>
 
         {draftRestored && step === 0 && (
@@ -541,8 +711,12 @@ export default function QuoteConfigurator({ initialService }: { initialService?:
                     <label
                       key={s.slug}
                       className={`quote-service${selected ? " selected" : ""}`}
+                      {...tiltHandlers(10)}
                       onMouseEnter={() => setHoveredService(s.slug)}
-                      onMouseLeave={() => setHoveredService("")}
+                      onMouseLeave={(e) => {
+                        setHoveredService("");
+                        tiltHandlers(10).onPointerLeave(e as unknown as React.PointerEvent<HTMLElement>);
+                      }}
                       onFocus={() => setHoveredService(s.slug)}
                       onBlur={() => setHoveredService("")}
                     >
@@ -554,12 +728,10 @@ export default function QuoteConfigurator({ initialService }: { initialService?:
                         aria-invalid={errors.mainService ? true : undefined}
                         onChange={() => chooseMain(s.slug)}
                       />
-                      <span className="quote-service-lottie" aria-hidden="true">
-                        <LottiePlayer
-                          src={`/lottie/services/${s.slug}.json`}
-                          className="quote-service-lottie-anim"
-                          playing={selected || hoveredService === s.slug}
-                        />
+                      <span className="quote-service-photo quote-cutout" aria-hidden="true"><span className="cutout-orbit-ring" />
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={s.cutout} alt="" loading="lazy" />
+                        <span className="quote-service-shine" />
                       </span>
                       <span className="quote-service-text">
                         <span className="quote-service-name">{s.name}</span>
@@ -969,7 +1141,7 @@ export default function QuoteConfigurator({ initialService }: { initialService?:
         </p>
       </div>
 
-      <aside className={`quote-summary${summaryPulse ? " pulse" : ""}`} aria-label="Your quote summary">
+      <aside className={`quote-summary${summaryPulse ? " pulse" : ""}`} aria-label="Your quote summary" {...tiltHandlers(5)}>
         <button
           type="button"
           className="quote-summary-toggle"

@@ -65,7 +65,7 @@ export default function ScrollAnimations() {
         });
 
         // Service cards + gallery + process steps: staggered rise.
-        [".cards .card", ".gallery figure", ".process .step", ".lottie-strip .lottie-card"].forEach(
+        [".cards .card", ".process .step", ".lottie-strip .lottie-card", ".checklist"].forEach(
           (selector) => {
             const items = gsap.utils.toArray<HTMLElement>(selector);
             if (!items.length) return;
@@ -81,9 +81,16 @@ export default function ScrollAnimations() {
           },
         );
 
+        // Cutout cards: rise + rotate in.
+        gsap.from(".cutout-card", {
+          y: 70, rotation: -3, opacity: 0, duration: 0.95, ease: "power3.out", stagger: 0.14,
+          scrollTrigger: { trigger: ".cutout-stage", start: "top 86%" },
+          clearProps: "transform,opacity",
+        });
+
         // Showcase / product imagery: gentle parallax + scale settle.
         gsap.utils
-          .toArray<HTMLElement>(".cine-visual img, .gallery img, .product-photo img")
+          .toArray<HTMLElement>(".cine-visual img, .product-photo img")
           .forEach((img) => {
             gsap.fromTo(
               img,
