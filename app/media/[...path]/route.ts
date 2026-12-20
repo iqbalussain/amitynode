@@ -5,6 +5,7 @@
 // binaries later automatically takes over; then delete lib/media-data.
 
 const LOADERS: Record<string, () => Promise<{ default: string }>> = {
+  "og-image.png": () => import("../../../lib/media-data/og-image.png"),
   "images/coverage-office-wifi.webp": () => import("../../../lib/media-data/images/coverage-office-wifi.webp"),
   "images/cutouts/android-apps.webp": () => import("../../../lib/media-data/images/cutouts/android-apps.webp"),
   "images/cutouts/automation.webp": () => import("../../../lib/media-data/images/cutouts/automation.webp"),
@@ -52,6 +53,7 @@ const LOADERS: Record<string, () => Promise<{ default: string }>> = {
 
 const TYPES: Record<string, string> = {
   webp: "image/webp",
+  png: "image/png",
   jpg: "image/jpeg",
   mp4: "video/mp4",
 };

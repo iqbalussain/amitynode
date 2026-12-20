@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Reveal from "../../../components/Reveal";
 import ServiceCard from "../../../components/ServiceCard";
-import { getService, services, whatsappLink } from "../../../lib/site";
+import { getService, ogImage, services, whatsappLink } from "../../../lib/site";
 
 export function generateStaticParams() {
   return services.map((s) => ({ slug: s.slug }));
@@ -20,7 +20,8 @@ export async function generateMetadata({
   return {
     title: service.name,
     description: service.short,
-    openGraph: { title: `${service.name} | Amity Node`, description: service.short },
+    openGraph: { title: `${service.name} | Amity Node`, description: service.short, images: [ogImage] },
+    twitter: { card: "summary_large_image", images: [ogImage.url] },
   };
 }
 
