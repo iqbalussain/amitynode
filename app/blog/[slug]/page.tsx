@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import BlogPortableText, { extractHeadings } from "../../../components/BlogPortableText";
-import ShareButtons from "../../../components/ShareButtons";
+import { ArticleActions, ArticleBar } from "../../../components/ArticleChrome";
 import {
   getAdjacentPosts,
   getPost,
@@ -101,9 +101,10 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
+      <ArticleBar category={sectionLabels[post.section]} readingMinutes={post.readingMinutes} />
       <main className={styles.article}>
-        <Link className={styles.backLink} href="/blog">
-          ← All articles
+        <Link className={styles.backBtn} href="/blog">
+          ← Back to blog
         </Link>
         <h1>{post.title}</h1>
         <div className={styles.meta}>
@@ -132,13 +133,11 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
         {headings.length >= 2 && (
           <nav className={styles.toc} aria-label="Table of contents">
             <strong>On this page</strong>
-            <ul>
+            <div className={styles.tocChips}>
               {headings.map((heading) => (
-                <li key={heading.id} className={heading.level === 3 ? styles.tocSub : undefined}>
-                  <a href={`#${heading.id}`}>{heading.text}</a>
-                </li>
+                <a key={heading.id} href={`#${heading.id}`}>{heading.text}</a>
               ))}
-            </ul>
+            </div>
           </nav>
         )}
 
@@ -148,7 +147,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
           </div>
         )}
 
-        <ShareButtons title={post.title} url={url} />
+        <ArticleActions title={post.title} url={url} slug={post.slug} />
 
         {(adjacent.previous || adjacent.next) && (
           <nav className={styles.prevNext} aria-label="More articles">
