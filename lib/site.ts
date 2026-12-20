@@ -7,6 +7,14 @@ export const site = {
   whatsappNumber: "96878301334",
 } as const;
 
+// Default share image (1200x630) for WhatsApp/Instagram/X link previews.
+export const ogImage = {
+  url: "https://amitynode.com/og-image.png",
+  width: 1200,
+  height: 630,
+  alt: "Amity Node — Websites, apps, networks, CCTV & IT support in Oman",
+} as const;
+
 export function whatsappLink(message: string): string {
   return `https://wa.me/${site.whatsappNumber}?text=${encodeURIComponent(message)}`;
 }

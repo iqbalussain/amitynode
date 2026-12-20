@@ -5,7 +5,7 @@ import Footer from "../components/Footer";
 import WhatsAppButton from "../components/WhatsAppButton";
 import GuideMount from "../components/GuideMount";
 import ScrollAnimations from "../components/ScrollAnimations";
-import { site } from "../lib/site";
+import { ogImage, site } from "../lib/site";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -22,8 +22,14 @@ export const metadata: Metadata = {
     title: "Amity Node — Websites, Software & IT Support in Oman",
     description: site.tagline,
     url: site.url,
+    images: [ogImage],
   },
-  twitter: { card: "summary_large_image", title: "Amity Node", description: site.tagline },
+  twitter: {
+    card: "summary_large_image",
+    title: "Amity Node",
+    description: site.tagline,
+    images: [ogImage.url],
+  },
   robots: { index: true, follow: true },
 };
 

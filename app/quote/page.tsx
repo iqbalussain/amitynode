@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import QuoteConfigurator from "../../components/QuoteConfigurator";
+import { ogImage } from "../../lib/site";
 
 export const metadata: Metadata = {
   title: "Request a Quote",
@@ -9,7 +10,9 @@ export const metadata: Metadata = {
     title: "Request a Quote | Amity Node",
     description:
       "Tell us what you need in a few steps and send your quote request on WhatsApp. Price confirmed after review.",
+    images: [ogImage],
   },
+  twitter: { card: "summary_large_image", images: [ogImage.url] },
 };
 
 export default async function QuotePage({

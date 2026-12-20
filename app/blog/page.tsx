@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import BlogExplorer from "../../components/BlogExplorer";
 import { getCategories, getPosts } from "../../lib/posts";
+import { ogImage } from "../../lib/site";
 import styles from "./blog.module.css";
 
 // ISR: published Sanity posts appear within a minute, no redeploy needed.
@@ -17,7 +18,9 @@ export const metadata: Metadata = {
       "Practical guides on websites, software, networks and IT support for businesses in Oman.",
     url: "/blog",
     type: "website",
+    images: [ogImage],
   },
+  twitter: { card: "summary_large_image", images: [ogImage.url] },
 };
 
 export default async function BlogPage() {

@@ -10,7 +10,7 @@ import {
   getRelatedPosts,
   type PostSection,
 } from "../../../lib/posts";
-import { site } from "../../../lib/site";
+import { ogImage, site } from "../../../lib/site";
 import styles from "../blog.module.css";
 
 // ISR: edits in Sanity appear within a minute, no redeploy needed.
@@ -59,13 +59,13 @@ export async function generateMetadata({
       modifiedTime: post.updatedAt ?? undefined,
       authors: [post.author],
       tags: post.tags ?? undefined,
-      ...(post.coverImage ? { images: [{ url: post.coverImage.url, alt: post.coverImage.alt }] } : {}),
+      images: post.coverImage ? [{ url: post.coverImage.url, alt: post.coverImage.alt }] : [ogImage],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      ...(post.coverImage ? { images: [post.coverImage.url] } : {}),
+      images: [post.coverImage ? post.coverImage.url : ogImage.url],
     },
   };
 }
