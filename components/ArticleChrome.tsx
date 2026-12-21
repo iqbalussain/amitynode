@@ -2,78 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import Logo from "./Logo";
-import { site, whatsappLink } from "../lib/site";
 import styles from "../app/blog/blog.module.css";
 
 type Props = {
   title: string;
   url: string;
   slug: string;
-  category: string;
-  readingMinutes: number;
 };
-
-const NAV = [
-  { href: "/", label: "Home" },
-  { href: "/#services", label: "Services" },
-  { href: "/blog", label: "Blog" },
-  { href: "/quote", label: "Get a quote" },
-];
-
-export function ArticleBar({ category, readingMinutes }: Pick<Props, "category" | "readingMinutes">) {
-  const [open, setOpen] = useState(false);
-  return (
-    <div className={styles.articleBarWrap}>
-      <div className={styles.articleBar}>
-        <Link href="/" className={styles.barBrand} aria-label="Amity Node home">
-          <Logo />
-          <span className={styles.barDomain}>amitynode.com</span>
-        </Link>
-
-        <div className={styles.barCenter}>
-          <span className={styles.barChip}>{category}</span>
-          <span className={styles.barRead}>◷ {readingMinutes} min read</span>
-          <button
-            type="button"
-            className={styles.navIconBtn}
-            aria-label="Open navigation menu"
-            aria-expanded={open}
-            onClick={() => setOpen((v) => !v)}
-          >
-            <span /><span /><span />
-          </button>
-        </div>
-
-        <a
-          className={styles.barWhats}
-          href={whatsappLink("Hello Amity Node, I read your blog and would like to ask about my project.")}
-          target="_blank" rel="noreferrer noopener"
-        >
-          <WhatsIcon /> <span>Message on WhatsApp</span>
-        </a>
-
-        {open && (
-          <nav className={styles.barMenu} aria-label="Site navigation">
-            {NAV.map((item, i) => (
-              <Link key={item.href} href={item.href} style={{ animationDelay: `${i * 55}ms` }} onClick={() => setOpen(false)}>
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function WhatsIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true">
-      <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3Z"/>
-    </svg>
-  );
-}
 
 const SHARE_TARGETS = (title: string, url: string) => {
   const u = encodeURIComponent(url);
