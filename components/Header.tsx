@@ -25,6 +25,7 @@ function currentPageName(pathname: string | null): string {
   if (pathname.startsWith("/faq")) return "FAQ";
   if (pathname.startsWith("/resources")) return "Resources";
   if (pathname.startsWith("/quote")) return "Quote";
+  if (pathname.startsWith("/node-desk-privacy")) return "Node Desk Privacy";
   if (pathname.startsWith("/privacy")) return "Privacy";
   if (pathname.startsWith("/terms")) return "Terms";
   return "Menu";
