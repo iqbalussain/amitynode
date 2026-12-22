@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import BlogExplorer, { BlogHero } from "../../components/BlogExplorer";
+import BlogExplorer from "../../components/BlogExplorer";
 import { BlogLanguageProvider } from "../../components/BlogLanguage";
 import { getCategories, getPosts } from "../../lib/posts";
 import {
@@ -80,9 +80,8 @@ export default async function BlogPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }}
       />
-      <main className={styles.container}>
+      <main>
         <BlogLanguageProvider>
-          <BlogHero />
           <BlogExplorer posts={posts} categories={categories} />
         </BlogLanguageProvider>
       </main>
