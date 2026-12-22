@@ -68,7 +68,7 @@ export default function ServiceCard({
         >
           <span className="card-photo card-cutout" aria-hidden="true"><span className="cutout-orbit-ring" />
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={service.cutout} alt="" loading="lazy" />
+            <img src={service.cutout} alt={service.imageAlt} loading="lazy" />
             <span className="card-cutout-shadow" /><span className="card-photo-shine" />
           </span>
           <span className="num">{String(index + 1).padStart(2, "0")}</span>
@@ -93,7 +93,7 @@ export default function ServiceCard({
             <span className="card-back-photo card-cutout" role="img" aria-label={service.imageAlt}>
               <span className="card-back-photo-parallax" aria-hidden="true">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={service.cutout} alt="" loading="lazy" />
+                <img src={service.cutout} alt={service.imageAlt} loading="lazy" />
               </span>
               <span className="card-photo-shine" aria-hidden="true" />
             </span>

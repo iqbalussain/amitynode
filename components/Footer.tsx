@@ -12,7 +12,7 @@ export default function Footer() {
             <p style={{ color: "var(--muted)", lineHeight: 1.7, maxWidth: 360 }}>{site.tagline}</p>
           </div>
           <div>
-            <h4>Services</h4>
+            <h2>Services</h2>
             <ul>
               {services.map((s) => (
                 <li key={s.slug}>
@@ -22,7 +22,7 @@ export default function Footer() {
             </ul>
           </div>
           <div>
-            <h4>Contact</h4>
+            <h2>Contact</h2>
             <ul>
               <li>
                 <a
@@ -41,6 +41,9 @@ export default function Footer() {
               </li>
               <li>
                 <Link href="/blog">Blog, News &amp; Updates</Link>
+              </li>
+              <li>
+                <a href="/feed.xml">Blog RSS Feed</a>
               </li>
               <li>
                 <Link href="/about">About</Link>

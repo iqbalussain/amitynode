@@ -2,12 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { blogLabels, type BlogLang } from "../lib/blog-i18n";
 import styles from "../app/blog/blog.module.css";
 
 type Props = {
   title: string;
   url: string;
   slug: string;
+  lang?: BlogLang;
 };
 
 const SHARE_TARGETS = (title: string, url: string) => {
@@ -22,7 +24,8 @@ const SHARE_TARGETS = (title: string, url: string) => {
   ];
 };
 
-export function ArticleActions({ title, url, slug }: Pick<Props, "title" | "url" | "slug">) {
+export function ArticleActions({ title, url, slug, lang = "en" }: Props) {
+  const labels = blogLabels[lang];
   const [liked, setLiked] = useState(false);
   const [burst, setBurst] = useState(0);
   const [sheet, setSheet] = useState(false);
@@ -43,19 +46,19 @@ export function ArticleActions({ title, url, slug }: Pick<Props, "title" | "url"
     const next = !liked;
     setLiked(next);
     try { localStorage.setItem(`amity-like-${slug}`, next ? "1" : "0"); } catch {}
-    if (next) { setBurst((b) => b + 1); showToast("Thanks for the love ❤"); }
+    if (next) { setBurst((b) => b + 1); showToast(labels.thanksLove); }
   }
 
   async function copyLink(note?: string) {
     try {
       await navigator.clipboard.writeText(url);
-      showToast(note ?? "Link copied ✓ Paste it anywhere");
+      showToast(note ?? labels.linkCopied);
     } catch { showToast(url); }
   }
 
   async function nativeShare() {
     if (navigator.share) {
-      try { await navigator.share({ title, text: title, url }); showToast("Shared ✓"); }
+      try { await navigator.share({ title, text: title, url }); showToast(labels.shared); }
       catch { /* user cancelled */ }
     } else {
       await copyLink();
@@ -68,7 +71,7 @@ export function ArticleActions({ title, url, slug }: Pick<Props, "title" | "url"
         type="button"
         className={`${styles.likeBtn} ${liked ? styles.liked : ""}`}
         aria-pressed={liked}
-        aria-label={liked ? "Unlike this article" : "Like this article"}
+        aria-label={liked ? labels.unlikeArticle : labels.likeArticle}
         onClick={toggleLike}
       >
         <span className={styles.heartWrap}>
@@ -84,7 +87,7 @@ export function ArticleActions({ title, url, slug }: Pick<Props, "title" | "url"
             </span>
           )}
         </span>
-        {liked ? "Liked" : "Like"} <strong>{liked ? 1 : 0}</strong>
+        {liked ? labels.liked : labels.like} <strong>{liked ? 1 : 0}</strong>
       </button>
 
       <button type="button" className={styles.shareBtn} aria-haspopup="dialog" aria-expanded={sheet} onClick={() => setSheet(true)}>
@@ -92,41 +95,41 @@ export function ArticleActions({ title, url, slug }: Pick<Props, "title" | "url"
           <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
           <path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>
         </svg>
-        Share
+        {labels.share}
       </button>
 
-      <Link href="/blog" className={styles.backBtn}>← Back to blog</Link>
+      <Link href={lang === "en" ? "/blog" : `/blog?lang=${lang}`} className={styles.backBtn}>{lang === "ar" ? "→" : "←"} {labels.backToBlog}</Link>
 
       {sheet && (
         <div className={styles.sheetBackdrop} role="presentation" onClick={() => setSheet(false)}>
-          <div className={styles.sheet} role="dialog" aria-modal="true" aria-label="Share this article" onClick={(e) => e.stopPropagation()}>
+          <div className={styles.sheet} role="dialog" aria-modal="true" aria-label={labels.shareArticle} onClick={(e) => e.stopPropagation()}>
             <div className={styles.sheetHandle} aria-hidden="true" />
-            <h3>Share this article</h3>
+            <h3>{labels.shareArticle}</h3>
             <p>{title}</p>
             <div className={styles.sheetGrid}>
               {SHARE_TARGETS(title, url).map((s, i) => (
                 <a key={s.key} href={s.href} target="_blank" rel="noreferrer noopener"
                    className={styles.sheetItem} style={{ animationDelay: `${i * 60}ms` }}
-                   onClick={() => showToast(`Opening ${s.label}…`)}>
+                   onClick={() => showToast(labels.opening(s.label))}>
                   <span className={styles.sheetIcon} style={{ background: s.bg }}>{s.glyph}</span>
                   {s.label}
                 </a>
               ))}
               <button type="button" className={styles.sheetItem} style={{ animationDelay: "300ms" }}
-                onClick={() => copyLink("Link copied ✓ Paste it in Instagram")}>
+                onClick={() => copyLink(labels.linkCopiedInstagram)}>
                 <span className={styles.sheetIcon} style={{ background: "linear-gradient(45deg,#f9ce34,#ee2a7b,#6228d7)" }}>◎</span>
                 Instagram
               </button>
               <button type="button" className={styles.sheetItem} style={{ animationDelay: "360ms" }} onClick={() => copyLink()}>
                 <span className={styles.sheetIcon} style={{ background: "#0b4fd8" }}>🔗</span>
-                Copy link
+                {labels.copyLink}
               </button>
               <button type="button" className={styles.sheetItem} style={{ animationDelay: "420ms" }} onClick={nativeShare}>
                 <span className={styles.sheetIcon} style={{ background: "#f97316" }}>↗</span>
-                More…
+                {labels.more}
               </button>
             </div>
-            <button type="button" className={styles.sheetClose} onClick={() => setSheet(false)}>Close</button>
+            <button type="button" className={styles.sheetClose} onClick={() => setSheet(false)}>{labels.close}</button>
           </div>
         </div>
       )}

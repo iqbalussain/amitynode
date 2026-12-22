@@ -5,6 +5,14 @@ export type PostSection = "blog" | "news" | "update";
 
 export type PostCategory = { title: string; slug: string };
 
+/** One language version of a post (translationTa / translationMl / translationAr
+ *  in Sanity). Every field is optional; the UI falls back to English per field. */
+export type PostTranslation = {
+  title?: string | null;
+  excerpt?: string | null;
+  body?: PortableTextBlock[] | null;
+};
+
 export type PostSummary = {
   _id: string;
   title: string;
@@ -20,17 +28,40 @@ export type PostSummary = {
   featured: boolean;
   readingMinutes: number;
   coverImage: { url: string; alt: string } | null;
+  translationTa: PostTranslation | null;
+  translationMl: PostTranslation | null;
+  translationAr: PostTranslation | null;
 };
 
 export type Post = PostSummary & {
   body: PortableTextBlock[];
   seoTitle: string | null;
   seoDescription: string | null;
+  /** 1200x630 crop of the cover for OG/Twitter/JSON-LD, with real dimensions. */
+  ogImage: { url: string; alt: string; width: 1200; height: 630 } | null;
+  wordCount: number;
 };
 
 type RawSummary = Omit<PostSummary, "readingMinutes"> & { wordCount?: number };
 
 const PUBLISHED = `_type == "post" && defined(slug.current) && defined(publishedAt) && publishedAt <= now()`;
+
+const TRANSLATION_FIELDS = /* groq */ `
+  "translationTa": translationTa{
+    title,
+    excerpt,
+    body[]{ ..., _type == "image" => { "assetUrl": asset->url + "?w=1400&auto=format" } }
+  },
+  "translationMl": translationMl{
+    title,
+    excerpt,
+    body[]{ ..., _type == "image" => { "assetUrl": asset->url + "?w=1400&auto=format" } }
+  },
+  "translationAr": translationAr{
+    title,
+    excerpt,
+    body[]{ ..., _type == "image" => { "assetUrl": asset->url + "?w=1400&auto=format" } }
+  }`;
 
 const POST_FIELDS = /* groq */ `{
   _id,
@@ -62,13 +93,20 @@ const POST_FIELDS = /* groq */ `{
       "alt": coalesce(coverImage.alt, title, "")
     },
     null
-  )
+  ),
+  ${TRANSLATION_FIELDS}
 }`;
 
 function withReadingTime(post: RawSummary): PostSummary {
   const words = post.wordCount ?? 0;
   const { wordCount: _ignored, ...rest } = post;
-  return { ...rest, readingMinutes: Math.max(1, Math.round(words / 200)) };
+  return {
+    ...rest,
+    translationTa: rest.translationTa ?? null,
+    translationMl: rest.translationMl ?? null,
+    translationAr: rest.translationAr ?? null,
+    readingMinutes: Math.max(1, Math.round(words / 200)),
+  };
 }
 
 async function fetchSafe<T>(query: string, params: Record<string, unknown> = {}): Promise<T | null> {
@@ -102,7 +140,7 @@ export async function getCategories(): Promise<PostCategory[]> {
 }
 
 export async function searchPosts(term: string): Promise<PostSummary[]> {
-  const query = `*[${PUBLISHED} && (title match $term || excerpt match $term || pt::text(body) match $term)] | order(publishedAt desc) ${POST_FIELDS}`;
+  const query = `*[${PUBLISHED} && (title match $term || excerpt match $term || pt::text(body) match $term || translationTa.title match $term || translationTa.excerpt match $term || translationMl.title match $term || translationMl.excerpt match $term || translationAr.title match $term || translationAr.excerpt match $term)] | order(publishedAt desc) ${POST_FIELDS}`;
   const posts = await fetchSafe<RawSummary[]>(query, { term: `${term}*` });
   return (posts ?? []).map(withReadingTime);
 }
@@ -134,18 +172,44 @@ const POST_QUERY = /* groq */ `*[${PUBLISHED} && slug.current == $slug][0]{
     },
     null
   ),
+  "ogImage": select(
+    defined(mainImage.asset) => {
+      "url": mainImage.asset->url + "?w=1200&h=630&fit=crop&auto=format",
+      "alt": coalesce(mainImage.alt, title, ""),
+      "width": 1200,
+      "height": 630
+    },
+    defined(coverImage.asset) => {
+      "url": coverImage.asset->url + "?w=1200&h=630&fit=crop&auto=format",
+      "alt": coalesce(coverImage.alt, title, ""),
+      "width": 1200,
+      "height": 630
+    },
+    null
+  ),
   body[]{
     ...,
     _type == "image" => {
       "assetUrl": asset->url + "?w=1400&auto=format"
     }
-  }
+  },
+  ${TRANSLATION_FIELDS}
 }`;
 
 export async function getPost(slug: string): Promise<Post | null> {
   const post = await fetchSafe<RawSummary & Omit<Post, keyof PostSummary>>(POST_QUERY, { slug });
   if (!post) return null;
-  return { ...withReadingTime(post), body: post.body ?? [], seoTitle: post.seoTitle ?? null, seoDescription: post.seoDescription ?? null };
+  return {
+    ...withReadingTime(post),
+    body: post.body ?? [],
+    translationTa: post.translationTa ?? null,
+    translationMl: post.translationMl ?? null,
+    translationAr: post.translationAr ?? null,
+    seoTitle: post.seoTitle ?? null,
+    seoDescription: post.seoDescription ?? null,
+    ogImage: post.ogImage ?? null,
+    wordCount: post.wordCount ?? 0,
+  };
 }
 
 export async function getRelatedPosts(post: PostSummary, limit = 3): Promise<PostSummary[]> {
@@ -185,3 +249,4 @@ export async function getPostSlugs(): Promise<{ slug: string; updatedAt: string 
   );
   return slugs ?? [];
 }
+

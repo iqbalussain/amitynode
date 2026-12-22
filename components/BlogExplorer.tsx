@@ -3,36 +3,34 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import type { PostCategory, PostSection, PostSummary } from "../lib/posts";
+import { formatBlogDate, localizeSummary, type BlogLang } from "../lib/blog-i18n";
+import { BlogLanguageSelector, useBlogLanguage } from "./BlogLanguage";
 import { whatsappLink } from "../lib/site";
 import styles from "../app/blog/blog.module.css";
 
-const sections: { label: string; value: PostSection | "all" }[] = [
-  { label: "All", value: "all" },
-  { label: "Blog", value: "blog" },
-  { label: "News", value: "news" },
-  { label: "Updates", value: "update" },
-];
+const sectionValues: (PostSection | "all")[] = ["all", "blog", "news", "update"];
 
-const sectionLabels: Record<PostSection, string> = {
-  blog: "Blog",
-  news: "News",
-  update: "Update",
-};
-
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat("en", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(new Date(value));
+export function BlogHero() {
+  const { labels } = useBlogLanguage();
+  return (
+    <section className={styles.hero}>
+      <div className={styles.heroTopRow}>
+        <span className={styles.eyebrow}>{labels.heroEyebrow}</span>
+        <BlogLanguageSelector />
+      </div>
+      <h1>{labels.heroTitle}</h1>
+      <p>{labels.heroSub}</p>
+    </section>
+  );
 }
 
-function Meta({ post }: { post: PostSummary }) {
+function Meta({ post, lang }: { post: PostSummary; lang: BlogLang }) {
+  const { labels } = useBlogLanguage();
   return (
     <div className={styles.meta}>
-      <span className={styles.sectionLabel}>{sectionLabels[post.section]}</span>
-      <span>{formatDate(post.publishedAt)}</span>
-      <span>{post.readingMinutes} min read</span>
+      <span className={styles.sectionLabel}>{labels.sections[post.section]}</span>
+      <span>{formatBlogDate(post.publishedAt, lang, "short")}</span>
+      <span>{labels.minRead(post.readingMinutes)}</span>
       {post.categories.map((category) => (
         <span className={styles.categoryChip} key={category.slug}>
           {category.title}
@@ -42,6 +40,17 @@ function Meta({ post }: { post: PostSummary }) {
   );
 }
 
+/** Search matches English and every translation, so a Tamil title is findable
+ *  whichever language the index is currently showing. */
+function searchableText(post: PostSummary): string {
+  const parts = [post.title, post.excerpt, ...(post.tags ?? [])];
+  for (const translation of [post.translationTa, post.translationMl, post.translationAr]) {
+    if (translation?.title) parts.push(translation.title);
+    if (translation?.excerpt) parts.push(translation.excerpt);
+  }
+  return parts.join(" ").toLowerCase();
+}
+
 export default function BlogExplorer({
   posts,
   categories,
@@ -49,22 +58,25 @@ export default function BlogExplorer({
   posts: PostSummary[];
   categories: PostCategory[];
 }) {
+  const { lang, labels, langHref } = useBlogLanguage();
   const [section, setSection] = useState<PostSection | "all">("all");
   const [category, setCategory] = useState<string>("all");
   const [search, setSearch] = useState("");
+  const forwardArrow = lang === "ar" ? "←" : "→";
+
+  const sectionLabel = (value: PostSection | "all") =>
+    value === "all"
+      ? labels.all
+      : value === "update"
+        ? labels.updates
+        : labels.sections[value];
 
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
     return posts.filter((post) => {
       if (section !== "all" && post.section !== section) return false;
       if (category !== "all" && !post.categories.some((c) => c.slug === category)) return false;
-      if (
-        term &&
-        !`${post.title} ${post.excerpt} ${(post.tags ?? []).join(" ")}`
-          .toLowerCase()
-          .includes(term)
-      )
-        return false;
+      if (term && !searchableText(post).includes(term)) return false;
       return true;
     });
   }, [posts, section, category, search]);
@@ -72,43 +84,44 @@ export default function BlogExplorer({
   const isFiltering = section !== "all" || category !== "all" || search.trim() !== "";
   const featured = isFiltering ? undefined : (filtered.find((post) => post.featured) ?? filtered[0]);
   const remaining = filtered.filter((post) => post._id !== featured?._id);
+  const featuredContent = featured ? localizeSummary(featured, lang) : null;
 
   return (
     <>
       <div className={styles.toolbar}>
-        <nav className={styles.filters} aria-label="Filter articles by section">
-          {sections.map((item) => (
+        <nav className={styles.filters} aria-label={labels.filterBySection}>
+          {sectionValues.map((value) => (
             <button
-              key={item.value}
+              key={value}
               type="button"
-              aria-pressed={section === item.value}
-              className={`${styles.filter} ${section === item.value ? styles.filterActive : ""}`}
-              onClick={() => setSection(item.value)}
+              aria-pressed={section === value}
+              className={`${styles.filter} ${section === value ? styles.filterActive : ""}`}
+              onClick={() => setSection(value)}
             >
-              {item.label}
+              {sectionLabel(value)}
             </button>
           ))}
         </nav>
         <label className={styles.searchBox}>
-          <span className={styles.srOnly}>Search articles</span>
+          <span className={styles.srOnly}>{labels.searchArticles}</span>
           <input
             type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search articles…"
+            placeholder={labels.searchPlaceholder}
           />
         </label>
       </div>
 
       {categories.length > 0 && (
-        <nav className={styles.categoryFilters} aria-label="Filter articles by category">
+        <nav className={styles.categoryFilters} aria-label={labels.filterByCategory}>
           <button
             type="button"
             aria-pressed={category === "all"}
             className={`${styles.filter} ${category === "all" ? styles.filterActive : ""}`}
             onClick={() => setCategory("all")}
           >
-            All topics
+            {labels.allTopics}
           </button>
           {categories.map((item) => (
             <button
@@ -126,24 +139,21 @@ export default function BlogExplorer({
 
       {posts.length === 0 ? (
         <div className={styles.emptyState}>
-          <h2>Articles coming soon</h2>
-          <p>
-            We are preparing practical guides on websites, software, networks and IT support for
-            businesses in Oman. The first articles will appear here as soon as they are published.
-          </p>
-          <p>Have a question in the meantime? Ask us directly — we reply on WhatsApp.</p>
+          <h2>{labels.articlesComingSoon}</h2>
+          <p>{labels.comingSoonText}</p>
+          <p>{labels.comingSoonQuestion}</p>
           <a
             className={styles.emptyCta}
             href={whatsappLink("Hello Amity Node, I have a question about your services.")}
             target="_blank"
             rel="noreferrer noopener"
           >
-            Chat on WhatsApp
+            {labels.chatWhatsApp}
           </a>
         </div>
       ) : filtered.length === 0 ? (
         <p className={styles.empty}>
-          No articles match your search yet.{" "}
+          {labels.noMatch}{" "}
           <button
             type="button"
             className={styles.resetButton}
@@ -153,16 +163,16 @@ export default function BlogExplorer({
               setSearch("");
             }}
           >
-            Clear filters
+            {labels.clearFilters}
           </button>
         </p>
       ) : (
         <>
-          {featured && (
+          {featured && featuredContent && (
             <Link
               className={styles.featured}
-              href={`/blog/${featured.slug}`}
-              aria-label={`Read ${featured.title}`}
+              href={langHref(`/blog/${featured.slug}`)}
+              aria-label={`${labels.readArticle}: ${featuredContent.title}`}
             >
               {featured.coverImage ? (
                 <img
@@ -174,35 +184,42 @@ export default function BlogExplorer({
                 <div className={styles.featuredImage} aria-hidden="true" />
               )}
               <div className={styles.featuredCopy}>
-                <Meta post={featured} />
-                <h2>{featured.title}</h2>
-                <p>{featured.excerpt}</p>
-                <span className={styles.readMore}>Read article →</span>
+                <Meta post={featured} lang={lang} />
+                <h2>{featuredContent.title}</h2>
+                <p>{featuredContent.excerpt}</p>
+                <span className={styles.readMore}>
+                  {labels.readArticle} {forwardArrow}
+                </span>
               </div>
             </Link>
           )}
           {remaining.length > 0 && (
-            <section className={styles.grid} aria-label="More articles">
-              {remaining.map((post) => (
-                <Link className={styles.card} href={`/blog/${post.slug}`} key={post._id}>
-                  {post.coverImage ? (
-                    <img
-                      className={styles.cardImage}
-                      src={post.coverImage.url}
-                      alt={post.coverImage.alt}
-                      loading="lazy"
-                    />
-                  ) : (
-                    <div className={styles.cardImage} aria-hidden="true" />
-                  )}
-                  <div className={styles.cardCopy}>
-                    <Meta post={post} />
-                    <h2>{post.title}</h2>
-                    <p>{post.excerpt}</p>
-                    <span className={styles.readMore}>Read article →</span>
-                  </div>
-                </Link>
-              ))}
+            <section className={styles.grid} aria-label={labels.moreArticles}>
+              {remaining.map((post) => {
+                const content = localizeSummary(post, lang);
+                return (
+                  <Link className={styles.card} href={langHref(`/blog/${post.slug}`)} key={post._id}>
+                    {post.coverImage ? (
+                      <img
+                        className={styles.cardImage}
+                        src={post.coverImage.url}
+                        alt={post.coverImage.alt}
+                        loading="lazy"
+                      />
+                    ) : (
+                      <div className={styles.cardImage} aria-hidden="true" />
+                    )}
+                    <div className={styles.cardCopy}>
+                      <Meta post={post} lang={lang} />
+                      <h2>{content.title}</h2>
+                      <p>{content.excerpt}</p>
+                      <span className={styles.readMore}>
+                        {labels.readArticle} {forwardArrow}
+                      </span>
+                    </div>
+                  </Link>
+                );
+              })}
             </section>
           )}
         </>
