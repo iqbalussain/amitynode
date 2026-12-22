@@ -710,8 +710,9 @@ section {
     grid-template-columns: 1fr;
   }
 }
-.footer h4 {
+.footer h2 {
   margin: 0 0 1rem;
+  font-size: 1rem;
 }
 .footer ul {
   list-style: none;

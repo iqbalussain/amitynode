@@ -121,3 +121,37 @@ calls the website's revalidation endpoint (this needs a small endpoint added
 to the site first — ask Muse and it can be set up). A Sanity Function that
 sends you a WhatsApp/email notification when a post is published is another
 option. Only if you want it — the blog works fully without either.
+
+## Viewing a post before publishing
+
+Open any post in Studio (studio.amitynode.com) and tap the **View blog** tab
+(next to Edit). It shows the article exactly as readers will see it — cover
+image, table of contents, headings, images and callouts — even while it is
+still a draft. The black bar at the top also has **View on website** for
+posts that are already published.
+
+## Adding images, graphics and vectors
+
+- **Cover image:** fill in **Main image** on the post (1200×630 works best).
+  Drag the hotspot circle onto the important part, and always write the
+  alternative text.
+- **Inside the article:** click in the Body where the image should go, press
+  **+** (insert) → **Image**, upload, then add alternative text and a caption.
+  Diagrams and vector-style graphics (PNG/SVG-style artwork) work well at
+  1200×800.
+- **Callouts:** Body → **+** → **Callout** for tips/notes that should stand out.
+- The first 3 drafts already include a cover plus two branded diagrams each
+  as examples to copy.
+
+## Languages — write once, Muse translates
+
+Every blog post is readable in **English, Tamil, Malayalam and Arabic**.
+Readers pick with the language selector on the blog pages; on a first visit
+the site auto-selects from their browser language and location, and their
+choice is remembered.
+
+**You never write a post 4 times.** Write it once — in English or Tamil,
+whichever is easier — save it as a draft in Studio (or send the text/topic
+to Muse), and Muse translates it into the other three languages and fills
+the **Tamil / Malayalam / Arabic** tabs on the post for you. Review all four
+in the View blog tab, then publish once.

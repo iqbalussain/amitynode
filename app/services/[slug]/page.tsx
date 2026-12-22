@@ -3,7 +3,18 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Reveal from "../../../components/Reveal";
 import ServiceCard from "../../../components/ServiceCard";
-import { getService, ogImage, services, whatsappLink } from "../../../lib/site";
+import { getPosts } from "../../../lib/posts";
+import {
+  breadcrumbSchema,
+  jsonLdScript,
+  metaDescription,
+  publisherSchema,
+  relatedPostsForService,
+} from "../../../lib/seo";
+import { getService, ogImage, services, site, whatsappLink } from "../../../lib/site";
+
+// Related blog posts refresh hourly without a redeploy.
+export const revalidate = 3600;
 
 export function generateStaticParams() {
   return services.map((s) => ({ slug: s.slug }));
@@ -18,10 +29,27 @@ export async function generateMetadata({
   const service = getService(slug);
   if (!service) return { title: "Service not found" };
   return {
-    title: service.name,
-    description: service.short,
-    openGraph: { title: `${service.name} | Amity Node`, description: service.short, images: [ogImage] },
-    twitter: { card: "summary_large_image", images: [ogImage.url] },
+    title: `${service.name} in Oman`,
+    description: metaDescription(service.description),
+    alternates: {
+      canonical: `/services/${service.slug}`,
+      types: { "application/rss+xml": [{ url: "/feed.xml", title: "Amity Node Blog" }] },
+    },
+    openGraph: {
+      title: `${service.name} in Oman | Amity Node`,
+      description: service.short,
+      url: `/services/${service.slug}`,
+      siteName: site.name,
+      locale: "en_OM",
+      type: "website",
+      images: [ogImage],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${service.name} in Oman | Amity Node`,
+      description: service.short,
+      images: [{ url: ogImage.url, alt: ogImage.alt }],
+    },
   };
 }
 
@@ -30,11 +58,35 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
   const service = getService(slug);
   if (!service) notFound();
   const others = services.filter((s) => s.slug !== slug).slice(0, 3);
+  const relatedPosts = relatedPostsForService(await getPosts(), service.slug);
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Service",
+        "@id": `${site.url}/services/${service.slug}#service`,
+        name: service.name,
+        description: service.description,
+        url: `${site.url}/services/${service.slug}`,
+        provider: publisherSchema,
+        areaServed: "OM",
+      },
+      breadcrumbSchema([
+        { name: "Home", path: "/" },
+        { name: "Services", path: "/#services" },
+        { name: service.name, path: `/services/${service.slug}` },
+      ]),
+    ],
+  };
   const quote = whatsappLink(
     `Hello Amity Node, I would like a quote for ${service.name}. Here are my requirements: `,
   );
   return (
     <main>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }}
+      />
       <section className="hero" style={{ minHeight: "auto" }}>
         <div className="wrap hero-in">
           <span className="eyebrow">Amity Node Services</span>
@@ -93,6 +145,29 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
           </div>
         </div>
       </section>
+      {relatedPosts.length > 0 && (
+        <section className="section" style={{ paddingTop: 0 }}>
+          <div className="wrap">
+            <Reveal>
+              <span className="eyebrow">From the blog</span>
+              <h2>
+                Related <span className="grad-text">articles</span>
+              </h2>
+            </Reveal>
+            <div className="cards">
+              {relatedPosts.map((post, i) => (
+                <Reveal key={post._id} delay={i * 90}>
+                  <Link className="card" href={`/blog/${post.slug}`}>
+                    <h3 style={{ fontSize: "1.25rem" }}>{post.title}</h3>
+                    <p>{post.excerpt}</p>
+                    <span>Read article →</span>
+                  </Link>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
     </main>
   );
 }

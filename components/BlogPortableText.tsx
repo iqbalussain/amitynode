@@ -8,7 +8,7 @@ function slugify(text: string) {
   return text
     .toLowerCase()
     .trim()
-    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/[^\p{L}\p{N}]+/gu, "-")
     .replace(/^-+|-+$/g, "") || "section";
 }
 
@@ -34,8 +34,27 @@ export function extractHeadings(body: PortableTextBlock[] | undefined): Heading[
     .filter((heading) => heading.text.length > 0);
 }
 
+/** Defensive image URL: expanded assetUrl first, then a raw asset url, then
+ *  build the Sanity CDN URL from the asset reference (image-<id>-<WxH>-<ext>).
+ *  Translated bodies copied between languages may carry any of these shapes. */
+function imageSrc(image: {
+  assetUrl?: string;
+  asset?: { url?: string; _ref?: string };
+}): string | null {
+  if (typeof image.assetUrl === "string" && image.assetUrl) return image.assetUrl;
+  if (typeof image.asset?.url === "string" && image.asset.url) return image.asset.url;
+  const ref = image.asset?._ref;
+  const match = typeof ref === "string" && ref.match(/^image-([A-Za-z0-9]+)-(\d+x\d+)-([A-Za-z0-9]+)$/);
+  if (match) {
+    return `https://cdn.sanity.io/images/fnw958vd/production/${match[1]}-${match[2]}.${match[3]}?w=1400&auto=format`;
+  }
+  return null;
+}
+
 const components: PortableTextComponents = {
   block: {
+    // A stray h1 in Sanity must not compete with the article title h1.
+    h1: ({ children, value }) => <h2 id={headingId(value as PortableTextBlock)}>{children}</h2>,
     h2: ({ children, value }) => <h2 id={headingId(value as PortableTextBlock)}>{children}</h2>,
     h3: ({ children, value }) => <h3 id={headingId(value as PortableTextBlock)}>{children}</h3>,
     h4: ({ children }) => <h4>{children}</h4>,
@@ -50,7 +69,7 @@ const components: PortableTextComponents = {
     link: ({ children, value }) => {
       const href = typeof value?.href === "string" ? value.href : undefined;
       if (!href) return <>{children}</>;
-      const external = href.startsWith("http");
+      const external = /^https?:\/\//.test(href) && !href.startsWith("https://amitynode.com");
       const newTab = external || value?.openInNewTab === true;
       return (
         <a href={href} rel={newTab ? "noreferrer noopener" : undefined} target={newTab ? "_blank" : undefined}>
@@ -62,11 +81,17 @@ const components: PortableTextComponents = {
   },
   types: {
     image: ({ value }) => {
-      const image = value as { assetUrl?: string; alt?: string; caption?: string };
-      if (!image.assetUrl) return null;
+      const image = value as {
+        assetUrl?: string;
+        alt?: string;
+        caption?: string;
+        asset?: { url?: string; _ref?: string };
+      };
+      const src = imageSrc(image);
+      if (!src) return null;
       return (
         <figure>
-          <img src={image.assetUrl} alt={image.alt ?? ""} loading="lazy" />
+          <img src={src} alt={image.alt?.trim() || image.caption?.trim() || ""} loading="lazy" />
           {image.caption && <figcaption>{image.caption}</figcaption>}
         </figure>
       );
