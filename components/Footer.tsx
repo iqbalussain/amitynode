@@ -60,6 +60,9 @@ export default function Footer() {
               <li>
                 <Link href="/terms">Terms of Service</Link>
               </li>
+              <li>
+                <Link href="/node-desk-privacy">Node Desk Privacy</Link>
+              </li>
             </ul>
           </div>
         </div>
