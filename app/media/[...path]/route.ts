@@ -5,6 +5,13 @@
 // binaries later automatically takes over; then delete lib/media-data.
 
 const LOADERS: Record<string, () => Promise<{ default: string }>> = {
+  "images/nodedesk/dashboard.webp": () => import("../../../lib/media-data/images/nodedesk/dashboard.webp"),
+  "images/nodedesk/launcher.webp": () => import("../../../lib/media-data/images/nodedesk/launcher.webp"),
+  "images/nodedesk/invoice.webp": () => import("../../../lib/media-data/images/nodedesk/invoice.webp"),
+  "images/nodedesk/daybook.webp": () => import("../../../lib/media-data/images/nodedesk/daybook.webp"),
+  "images/nodedesk/vat.webp": () => import("../../../lib/media-data/images/nodedesk/vat.webp"),
+  "images/nodedesk/stock.webp": () => import("../../../lib/media-data/images/nodedesk/stock.webp"),
+  "images/nodedesk/mobile.webp": () => import("../../../lib/media-data/images/nodedesk/mobile.webp"),
   "og-image.png": () => import("../../../lib/media-data/og-image.png"),
   "images/coverage-office-wifi.webp": () => import("../../../lib/media-data/images/coverage-office-wifi.webp"),
   "images/cutouts/android-apps.webp": () => import("../../../lib/media-data/images/cutouts/android-apps.webp"),

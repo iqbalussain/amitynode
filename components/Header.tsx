@@ -12,6 +12,7 @@ const NAV = [
   { href: "/about", label: "About" },
   { href: "/faq", label: "FAQ" },
   { href: "/resources", label: "Resources" },
+  { href: "/nodedesk", label: "Node Desk" },
   { href: "/blog", label: "Blog" },
   { href: "/quote", label: "Quote" },
 ];
@@ -25,6 +26,9 @@ function currentPageName(pathname: string | null): string {
   if (pathname.startsWith("/faq")) return "FAQ";
   if (pathname.startsWith("/resources")) return "Resources";
   if (pathname.startsWith("/quote")) return "Quote";
+  if (pathname.startsWith("/nodedesk/documentation")) return "Node Desk Docs";
+  if (pathname.startsWith("/nodedesk/terms")) return "Node Desk Terms";
+  if (pathname.startsWith("/nodedesk")) return "Node Desk";
   if (pathname.startsWith("/node-desk-privacy")) return "Node Desk Privacy";
   if (pathname.startsWith("/privacy")) return "Privacy";
   if (pathname.startsWith("/terms")) return "Terms";
