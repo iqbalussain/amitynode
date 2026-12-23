@@ -26,6 +26,8 @@ export type PostSummary = {
   updatedAt: string | null;
   tags: string[] | null;
   featured: boolean;
+  /** Opt-in stacked dock-card article layout (Sanity boolean). */
+  dockCards: boolean;
   readingMinutes: number;
   coverImage: { url: string; alt: string } | null;
   translationTa: PostTranslation | null;
@@ -82,6 +84,7 @@ const POST_FIELDS = /* groq */ `{
   "updatedAt": _updatedAt,
   tags,
   "featured": coalesce(featured, false),
+  "dockCards": coalesce(dockCards, false),
   "wordCount": length(string::split(coalesce(pt::text(body), ""), " ")),
   "coverImage": select(
     defined(mainImage.asset) => {
@@ -160,6 +163,7 @@ const POST_QUERY = /* groq */ `*[${PUBLISHED} && slug.current == $slug][0]{
   "categories": coalesce(categories[]->{title, "slug": slug.current}, []),
   "updatedAt": _updatedAt,
   "featured": coalesce(featured, false),
+  "dockCards": coalesce(dockCards, false),
   "wordCount": length(string::split(coalesce(pt::text(body), ""), " ")),
   "coverImage": select(
     defined(mainImage.asset) => {

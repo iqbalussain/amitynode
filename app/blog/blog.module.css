@@ -890,3 +890,23 @@ button.filter {
   .articleTopRow{align-items:flex-start}
   .breadcrumb li[aria-current="page"]{max-width:52vw}
 }
+
+/* Dock cards (opt-in per post via Sanity dockCards): each H2 section is a
+   card that sticks while the next card rises up and overlaps it. */
+.dockIntro{margin-bottom:1.6rem}
+.dockStack{display:grid;gap:1.4rem;padding-bottom:2rem}
+.dockCard{position:sticky;border:1px solid var(--line);border-radius:22px;padding:1.7rem 1.8rem 1.3rem;background:var(--bg,#fff);box-shadow:0 -14px 34px rgba(10,20,50,.13),0 18px 40px rgba(10,20,50,.10);min-height:min(62vh,560px)}
+.dockCard:nth-child(4n+1){background:linear-gradient(160deg,var(--bg),color-mix(in srgb,var(--bg) 88%,#0b4fd8))}
+.dockCard:nth-child(4n+2){background:linear-gradient(160deg,var(--bg),color-mix(in srgb,var(--bg) 88%,#f97316))}
+.dockCard:nth-child(4n+3){background:linear-gradient(160deg,var(--bg),color-mix(in srgb,var(--bg) 88%,#16a34a))}
+.dockCard:nth-child(4n+4){background:linear-gradient(160deg,var(--bg),color-mix(in srgb,var(--bg) 88%,#7c3aed))}
+.dockCard h2{margin:0 0 .8rem;padding-inline-end:3.2rem;font-size:1.55rem;scroll-margin-top:6rem}
+.dockCardNum{position:absolute;top:1.35rem;inset-inline-end:1.5rem;font-size:.85rem;font-weight:800;letter-spacing:.08em;color:#0b4fd8;background:#eaf1ff;border-radius:999px;padding:.28rem .7rem}
+.dockStack .dockCard>*:last-child{margin-bottom:.4rem}
+@media (max-width:640px){
+  .dockCard{padding:1.35rem 1.15rem 1rem;border-radius:18px;min-height:min(58vh,520px)}
+  .dockCard h2{font-size:1.32rem}
+}
+@media (prefers-reduced-motion:reduce){
+  .dockCard{position:static;min-height:0;box-shadow:0 8px 24px rgba(10,20,50,.08)}
+}
