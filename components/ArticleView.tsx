@@ -28,6 +28,48 @@ function sanitizeBody(body: PortableTextBlock[] | undefined): PortableTextBlock[
 }
 
 /**
+ * Opt-in "dock cards" layout (Sanity `dockCards` boolean on the post):
+ * each H2 subheading section becomes a card. Cards stick near the top of
+ * the viewport and the next card rises up and overlaps the previous one
+ * while scrolling (sticky stacking, pure CSS — see .dockCard in
+ * blog.module.css). Content before the first H2 stays as a plain intro.
+ * Reduced-motion / no-sticky fallback: cards simply flow in order.
+ */
+function DockCards({ body }: { body: PortableTextBlock[] }) {
+  const intro: PortableTextBlock[] = [];
+  const sections: PortableTextBlock[][] = [];
+  for (const block of body) {
+    if (block.style === "h2") sections.push([block]);
+    else if (sections.length === 0) intro.push(block);
+    else sections[sections.length - 1].push(block);
+  }
+  if (sections.length < 2) return <BlogPortableText value={body} />;
+  return (
+    <>
+      {intro.length > 0 && (
+        <div className={styles.dockIntro}>
+          <BlogPortableText value={intro} />
+        </div>
+      )}
+      <div className={styles.dockStack}>
+        {sections.map((section, i) => (
+          <section
+            key={(section[0] as { _key?: string })._key ?? i}
+            className={styles.dockCard}
+            style={{ zIndex: i + 1, top: `calc(4.6rem + ${Math.min(i, 7) * 10}px)` }}
+          >
+            <span className={styles.dockCardNum} aria-hidden="true">
+              {String(i + 1).padStart(2, "0")}
+            </span>
+            <BlogPortableText value={section} />
+          </section>
+        ))}
+      </div>
+    </>
+  );
+}
+
+/**
  * Style B (clean minimal) article: one readable centre column, sticky
  * contents rail on desktop, contents as a static chip row on mobile.
  * All article content comes from Sanity; nothing is hardcoded here.
@@ -116,7 +158,7 @@ export default function ArticleView({
         <div className={styles.articleMain}>
           {/* Body from Sanity, rendered as one clean column */}
           <div className={styles.body}>
-            <BlogPortableText value={body} />
+            {post.dockCards ? <DockCards body={body} /> : <BlogPortableText value={body} />}
           </div>
 
           <RelatedServices post={post} />
