@@ -17,6 +17,7 @@ const nextConfig = {
         { source: "/images/everything-connected-desk.webp", destination: "/media/images/everything-connected-desk.webp" },
         { source: "/images/secured-supported-monitoring.webp", destination: "/media/images/secured-supported-monitoring.webp" },
         { source: "/videos/services/:file", destination: "/media/videos/services/:file" },
+        { source: "/images/nodedesk/:file", destination: "/media/images/nodedesk/:file" },
         { source: "/og-image.png", destination: "/media/og-image.png" },
       ],
     };

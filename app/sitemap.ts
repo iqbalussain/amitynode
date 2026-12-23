@@ -22,6 +22,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/privacy",
     "/terms",
     "/node-desk-privacy",
+    "/nodedesk",
+    "/nodedesk/documentation",
+    "/nodedesk/terms",
     ...services.map((s) => `/services/${s.slug}`),
   ];
   const pages: MetadataRoute.Sitemap = paths.map((path) => ({

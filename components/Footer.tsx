@@ -61,6 +61,15 @@ export default function Footer() {
                 <Link href="/terms">Terms of Service</Link>
               </li>
               <li>
+                <Link href="/nodedesk">Node Desk ERP</Link>
+              </li>
+              <li>
+                <Link href="/nodedesk/documentation">Node Desk Documentation</Link>
+              </li>
+              <li>
+                <Link href="/nodedesk/terms">Node Desk Terms</Link>
+              </li>
+              <li>
                 <Link href="/node-desk-privacy">Node Desk Privacy</Link>
               </li>
             </ul>
