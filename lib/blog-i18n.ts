@@ -125,6 +125,8 @@ export function formatBlogDate(value: string, lang: BlogLang, style: "long" | "s
 
 export type BlogLabels = {
   language: string;
+  chooseLanguage: string;
+  chooseLanguageSub: string;
   heroEyebrow: string;
   heroTitle: string;
   heroSub: string;
@@ -191,6 +193,8 @@ export type BlogLabels = {
 export const blogLabels: Record<BlogLang, BlogLabels> = {
   en: {
     language: "Language",
+    chooseLanguage: "Choose your language",
+    chooseLanguageSub: "Tap your language to read this article",
     heroEyebrow: "Amity Node Journal",
     heroTitle: "Ideas that move business forward.",
     heroSub: "Practical thinking, company news, and product updates from our team.",
@@ -262,6 +266,8 @@ export const blogLabels: Record<BlogLang, BlogLabels> = {
   },
   ta: {
     language: "மொழி",
+    chooseLanguage: "உங்கள் மொழியைத் தேர்ந்தெடுக்கவும்",
+    chooseLanguageSub: "இந்தக் கட்டுரையைப் படிக்க உங்கள் மொழியைத் தட்டவும்",
     heroEyebrow: "Amity Node இதழ்",
     heroTitle: "வணிகத்தை முன்னேற்றும் யோசனைகள்.",
     heroSub: "எங்கள் குழுவின் நடைமுறைச் சிந்தனைகள், நிறுவனச் செய்திகள் மற்றும் தயாரிப்பு மேம்படுத்தல்கள்.",
@@ -333,6 +339,8 @@ export const blogLabels: Record<BlogLang, BlogLabels> = {
   },
   ml: {
     language: "ഭാഷ",
+    chooseLanguage: "നിങ്ങളുടെ ഭാഷ തിരഞ്ഞെടുക്കുക",
+    chooseLanguageSub: "ഈ ലേഖനം വായിക്കാൻ നിങ്ങളുടെ ഭാഷയിൽ തൊടുക",
     heroEyebrow: "Amity Node ജേണൽ",
     heroTitle: "ബിസിനസിനെ മുന്നോട്ട് നയിക്കുന്ന ആശയങ്ങൾ.",
     heroSub: "ഞങ്ങളുടെ ടീമിൽ നിന്നുള്ള പ്രായോഗിക ചിന്തകൾ, കമ്പനി വാർത്തകൾ, ഉൽപ്പന്ന അപ്‌ഡേറ്റുകൾ.",
@@ -404,6 +412,8 @@ export const blogLabels: Record<BlogLang, BlogLabels> = {
   },
   ar: {
     language: "اللغة",
+    chooseLanguage: "اختر لغتك",
+    chooseLanguageSub: "اضغط لغتك لقراءة هذا المقال",
     heroEyebrow: "مجلة Amity Node",
     heroTitle: "أفكار تدفع عملك إلى الأمام.",
     heroSub: "أفكار عملية وأخبار الشركة وتحديثات المنتجات من فريقنا.",
