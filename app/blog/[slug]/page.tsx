@@ -35,7 +35,7 @@ export async function generateMetadata({
   searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ lang?: string | string[] }>;
+  searchParams: Promise<{ lang?: string | string[]; choose?: string | string[] }>;
 }): Promise<Metadata> {
   const { slug } = await params;
   const { lang: langParam } = await searchParams;
@@ -97,8 +97,19 @@ export async function generateMetadata({
   };
 }
 
-export default async function ArticlePage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function ArticlePage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ choose?: string | string[] }>;
+}) {
   const { slug } = await params;
+  const { choose } = await searchParams;
+  // One share link for every reader: ?choose=1 opens the language-choose
+  // screen first (banner + description preview comes from the OG tags
+  // above); the plain article URL keeps auto-language behaviour.
+  const chooseLanguage = choose === "1" || choose === "true";
   const post = await getPost(slug);
   if (!post) notFound();
 
@@ -155,7 +166,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
       />
       <main className={styles.article}>
         <BlogLanguageProvider>
-          <ArticleView post={post} related={related} adjacent={adjacent} />
+          <ArticleView post={post} related={related} adjacent={adjacent} chooseLanguage={chooseLanguage} />
         </BlogLanguageProvider>
       </main>
     </div>

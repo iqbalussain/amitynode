@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import type { PortableTextBlock } from "@portabletext/types";
 import BlogPortableText, { extractHeadings } from "./BlogPortableText";
@@ -7,6 +8,8 @@ import { ArticleActions } from "./ArticleChrome";
 import RelatedServices from "./RelatedServices";
 import { BlogLanguageSelector, useBlogLanguage } from "./BlogLanguage";
 import {
+  BLOG_LANGS,
+  blogLabels,
   formatBlogDate,
   localizePost,
   localizeSummary,
@@ -69,6 +72,78 @@ function DockCards({ body }: { body: PortableTextBlock[] }) {
   );
 }
 
+
+/**
+ * One-link share landing (?choose=1): banner, title and description first,
+ * then four big language buttons. Tapping one opens the article in that
+ * language (choice remembered by BlogLanguageProvider). Buttons are real
+ * links to ?lang=… so they still work without JavaScript; with JS the
+ * switch happens in place and ?choose is dropped from the URL.
+ * All text/image come from the Sanity post — nothing hardcoded per article.
+ */
+function LanguageChooser({
+  post,
+  onChoose,
+}: {
+  post: Post;
+  onChoose: (lang: BlogLang) => void;
+}) {
+  const { lang: currentLang } = useBlogLanguage();
+  return (
+    <section className={styles.chooser} aria-label="Choose your language" dir="ltr">
+      {post.coverImage && (
+        <img
+          className={styles.chooserBanner}
+          src={post.coverImage.url}
+          alt={post.coverImage.alt}
+        />
+      )}
+      <div className={styles.chooserBody}>
+        <div className={styles.meta}>
+          {post.categories.map((category) => (
+            <span className={styles.categoryChip} key={category.slug}>
+              {category.title}
+            </span>
+          ))}
+          <span className={styles.sectionLabel}>{post.author}</span>
+        </div>
+        <h1 className={styles.chooserTitle}>{post.title}</h1>
+        <p className={styles.chooserExcerpt}>{post.excerpt}</p>
+        <h2 className={styles.chooserHeading}>
+          {BLOG_LANGS.map((item) => blogLabels[item.code].chooseLanguage).join(" · ")}
+        </h2>
+        <div className={styles.chooserGrid}>
+          {BLOG_LANGS.map((item) => {
+            const localized = localizeSummary(post, item.code);
+            return (
+              <a
+                key={item.code}
+                href={`/blog/${post.slug}?lang=${item.code}`}
+                lang={item.code}
+                dir={item.code === "ar" ? "rtl" : "ltr"}
+                className={`${styles.chooserBtn} ${
+                  currentLang === item.code ? styles.chooserBtnCurrent : ""
+                }`}
+                onClick={(event) => {
+                  event.preventDefault();
+                  onChoose(item.code);
+                }}
+              >
+                <span className={styles.chooserBtnLang}>{item.label}</span>
+                <span className={styles.chooserBtnTitle}>{localized.title}</span>
+                <span className={styles.chooserBtnSub}>
+                  {blogLabels[item.code].chooseLanguageSub}{" "}
+                  <span aria-hidden="true">{item.code === "ar" ? "←" : "→"}</span>
+                </span>
+              </a>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /**
  * Style B (clean minimal) article: one readable centre column, sticky
  * contents rail on desktop, contents as a static chip row on mobile.
@@ -78,17 +153,50 @@ export default function ArticleView({
   post,
   related,
   adjacent,
+  chooseLanguage = false,
 }: {
   post: Post;
   related: PostSummary[];
   adjacent: { previous: PostSummary | null; next: PostSummary | null };
+  /** ?choose=1 share link: show the language-choose screen first. */
+  chooseLanguage?: boolean;
 }) {
-  const { lang, labels, langHref } = useBlogLanguage();
+  const { lang, labels, langHref, setLang } = useBlogLanguage();
+  const [choosing, setChoosing] = useState(chooseLanguage);
   const content = localizePost(post, lang);
   const body = sanitizeBody(content.body);
   const headings = extractHeadings(body);
-  // Share links carry the language so the recipient opens the same version.
-  const url = `${site.url}/blog/${post.slug}?lang=${lang}`;
+  // One share link for every reader: banner + description preview from the
+  // OG tags, then the recipient chooses their language on opening.
+  const url = `${site.url}/blog/${post.slug}?choose=1`;
+
+  if (choosing) {
+    return (
+      <>
+        <div className={styles.articleTopRow}>
+          <Link className={styles.backBtn} href={langHref("/blog")}>
+            {lang === "ar" ? "→" : "←"} {labels.backToBlog}
+          </Link>
+        </div>
+        <LanguageChooser
+          post={post}
+          onChoose={(next) => {
+            setLang(next); // remembers the choice + writes ?lang=
+            try {
+              const nextUrl = new URL(window.location.href);
+              nextUrl.searchParams.delete("choose");
+              nextUrl.searchParams.set("lang", next);
+              window.history.replaceState(window.history.state, "", nextUrl.toString());
+            } catch {
+              /* URL cleanup is best-effort */
+            }
+            setChoosing(false);
+            window.scrollTo({ top: 0, behavior: "auto" });
+          }}
+        />
+      </>
+    );
+  }
   const arrow = lang === "ar" ? "→" : "←";
   const forwardArrow = lang === "ar" ? "←" : "→";
 
