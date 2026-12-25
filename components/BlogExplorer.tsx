@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { PostCategory, PostSection, PostSummary } from "../lib/posts";
 import { formatBlogDate, localizeSummary, type BlogLang } from "../lib/blog-i18n";
@@ -10,56 +10,65 @@ import styles from "../app/blog/blog.module.css";
 
 const sectionValues: (PostSection | "all")[] = ["all", "blog", "news", "update"];
 
-function Meta({ post, lang }: { post: PostSummary; lang: BlogLang }) {
+function Kicker({ post, lang }: { post: PostSummary; lang: BlogLang }) {
   const { labels } = useBlogLanguage();
   return (
-    <div className={styles.meta}>
-      {post.categories.map((category) => (
-        <span className={styles.categoryChip} key={category.slug}>
-          {category.title}
-        </span>
-      ))}
-      <span className={styles.sectionLabel}>{labels.sections[post.section]}</span>
-      <span>{formatBlogDate(post.publishedAt, lang, "short")}</span>
-      <span>{labels.minRead(post.readingMinutes)}</span>
-    </div>
+    <p className={styles.newsKicker}>
+      {post.categories.map((c) => c.title).join(" · ") || labels.sections[post.section]}
+      {" · "}
+      {formatBlogDate(post.publishedAt, lang, "short")} · {labels.minRead(post.readingMinutes)}
+    </p>
   );
 }
 
-function PostCard({ post, large = false }: { post: PostSummary; large?: boolean }) {
+function FeaturedPost({ post }: { post: PostSummary }) {
   const { lang, labels, langHref } = useBlogLanguage();
   const content = localizeSummary(post, lang);
-  const forwardArrow = lang === "ar" ? "←" : "→";
   return (
     <Link
-      className={large ? styles.featured : styles.card}
+      className={styles.newsFeature}
+      data-anim="reveal"
       href={langHref(`/blog/${post.slug}`)}
       aria-label={`${labels.readArticle}: ${content.title}`}
     >
-      {post.coverImage ? (
-        <img
-          className={large ? styles.featuredImage : styles.cardImage}
-          src={post.coverImage.url}
-          alt={post.coverImage.alt}
-          loading={large ? undefined : "lazy"}
-        />
-      ) : (
-        <div className={large ? styles.featuredImage : styles.cardImage} aria-hidden="true" />
-      )}
-      <div className={large ? styles.featuredCopy : styles.cardCopy}>
-        <Meta post={post} lang={lang} />
-        <h2>{content.title}</h2>
-        <p>{content.excerpt}</p>
-        <span className={styles.readMore}>
-          {labels.readArticle} {forwardArrow}
-        </span>
-      </div>
+      <span className={styles.newsFeatureImg} data-anim="parallax">
+        {post.coverImage && <img src={post.coverImage.url} alt={post.coverImage.alt} />}
+      </span>
+      <Kicker post={post} lang={lang} />
+      <h2>{content.title}</h2>
+      <p className={styles.newsDeck}>{content.excerpt}</p>
+      <span className={styles.readMore}>
+        {labels.readArticle} {lang === "ar" ? "←" : "→"}
+      </span>
     </Link>
   );
 }
 
-/** Gradient WhatsApp CTA card (Style C bento stack). Copy reuses the
- *  translated banner labels; no prices or claims are added. */
+function FeedRow({ post, index }: { post: PostSummary; index: number }) {
+  const { lang, labels, langHref } = useBlogLanguage();
+  const content = localizeSummary(post, lang);
+  return (
+    <Link
+      className={styles.newsRow}
+      data-anim="reveal"
+      href={langHref(`/blog/${post.slug}`)}
+      aria-label={`${labels.readArticle}: ${content.title}`}
+    >
+      <span className={styles.newsNum} aria-hidden="true">
+        {String(index + 1).padStart(2, "0")}
+      </span>
+      <span className={styles.newsRowCopy}>
+        <Kicker post={post} lang={lang} />
+        <h3>{content.title}</h3>
+        <p className={styles.newsDeck}>{content.excerpt}</p>
+      </span>
+      {post.coverImage && (
+        <img className={styles.newsRowImg} src={post.coverImage.url} alt={post.coverImage.alt} loading="lazy" />
+      )}
+    </Link>
+  );
+}
+
 function WhatsAppCtaCard() {
   const { labels } = useBlogLanguage();
   return (
@@ -78,8 +87,7 @@ function WhatsAppCtaCard() {
   );
 }
 
-/** Search matches English and every translation, so a Tamil title is findable
- *  whichever language the index is currently showing. */
+/** Search matches English and every translation. */
 function searchableText(post: PostSummary): string {
   const parts = [post.title, post.excerpt, ...(post.tags ?? [])];
   for (const translation of [post.translationTa, post.translationMl, post.translationAr]) {
@@ -89,6 +97,13 @@ function searchableText(post: PostSummary): string {
   return parts.join(" ").toLowerCase();
 }
 
+/**
+ * Style C News Feed front (Seyed choice 2026-12-25, TechCrunch/MENA
+ * pattern): topic ticker, big news hero, featured story + numbered latest
+ * rows, sticky Most Popular rail. GSAP ScrollTrigger reveals/parallax/
+ * ticker/progress; skipped under prefers-reduced-motion. Content is
+ * Sanity-only; the rail lists the published posts (no invented view counts).
+ */
 export default function BlogExplorer({
   posts,
   categories,
@@ -96,17 +111,14 @@ export default function BlogExplorer({
   posts: PostSummary[];
   categories: PostCategory[];
 }) {
-  const { labels } = useBlogLanguage();
+  const { lang, labels, langHref } = useBlogLanguage();
   const [section, setSection] = useState<PostSection | "all">("all");
   const [category, setCategory] = useState<string>("all");
   const [search, setSearch] = useState("");
+  const rootRef = useRef<HTMLDivElement>(null);
 
   const sectionLabel = (value: PostSection | "all") =>
-    value === "all"
-      ? labels.all
-      : value === "update"
-        ? labels.updates
-        : labels.sections[value];
+    value === "all" ? labels.all : value === "update" ? labels.updates : labels.sections[value];
 
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
@@ -120,28 +132,82 @@ export default function BlogExplorer({
 
   const isFiltering = section !== "all" || category !== "all" || search.trim() !== "";
   const featured = isFiltering ? undefined : (filtered.find((post) => post.featured) ?? filtered[0]);
-  const remaining = filtered.filter((post) => post._id !== featured?._id);
-  // Style C bento: featured card large, next post + WhatsApp CTA stacked
-  // beside it, any further posts in the grid below.
-  const sidePost = featured ? remaining[0] : undefined;
-  const gridPosts = featured ? remaining.slice(1) : remaining;
+  const rows = filtered.filter((post) => post._id !== featured?._id);
+  const tickerItems = [
+    labels.heroEyebrow,
+    ...(categories.length ? categories.map((c) => c.title) : [labels.sections.blog]),
+    site.whatsappDisplay,
+  ];
+  const animKey = `${lang}|${filtered.map((p) => p._id).join(",")}`;
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let ctx: { revert: () => void } | undefined;
+    let cancelled = false;
+    (async () => {
+      const [{ gsap }, { ScrollTrigger }] = await Promise.all([
+        import("gsap"),
+        import("gsap/ScrollTrigger"),
+      ]);
+      if (cancelled) return;
+      gsap.registerPlugin(ScrollTrigger);
+      ctx = gsap.context(() => {
+        gsap.from("[data-anim='hero']", {
+          y: 46, opacity: 0, duration: 0.95, stagger: 0.11, ease: "power3.out",
+          clearProps: "transform,opacity",
+        });
+        gsap.utils.toArray<HTMLElement>("[data-anim='reveal']").forEach((el) => {
+          gsap.from(el, {
+            y: 54, opacity: 0, duration: 0.8, ease: "power3.out",
+            scrollTrigger: { trigger: el, start: "top 90%" },
+            clearProps: "transform,opacity",
+          });
+        });
+        const img = root.querySelector<HTMLElement>("[data-anim='parallax'] img");
+        if (img) {
+          gsap.fromTo(img, { y: -12, scale: 1.06 }, {
+            y: 22, scale: 1.13, ease: "none",
+            scrollTrigger: { trigger: img.parentElement, start: "top bottom", end: "bottom top", scrub: true },
+          });
+        }
+        const ticker = root.querySelector<HTMLElement>("[data-anim='ticker']");
+        if (ticker) gsap.to(ticker, { xPercent: lang === "ar" ? 50 : -50, duration: 22, repeat: -1, ease: "none" });
+        const progress = root.querySelector<HTMLElement>("[data-anim='progress']");
+        if (progress) {
+          gsap.to(progress, {
+            scaleX: 1, ease: "none",
+            scrollTrigger: { start: 0, end: "max", scrub: 0.3 },
+          });
+        }
+      }, root);
+    })();
+    return () => { cancelled = true; ctx?.revert(); };
+  }, [animKey, lang]);
 
   return (
-    <>
-      {/* Style C: dark hero band; filters/search sit inside it as glass pills */}
-      <section className={styles.heroBand}>
+    <div ref={rootRef} className={styles.newsFront}>
+      <div className={styles.newsProgress} data-anim="progress" aria-hidden="true" />
+      <div className={styles.newsTicker} aria-hidden="true">
+        <div className={styles.newsTickerTrack} data-anim="ticker">
+          {[0, 1].map((copy) => (
+            <span key={copy}>
+              {tickerItems.map((item) => `${item}  ·  `).join("")}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <section className={styles.newsHero}>
         <div className={styles.container}>
-          <div className={styles.heroTopRow}>
-            <div className={styles.heroPills}>
-              <span className={`${styles.heroPill} ${styles.heroPillHot}`}>{labels.heroEyebrow}</span>
-              <span className={styles.heroPill}>EN · தமிழ் · മലയാളം · العربية</span>
-            </div>
+          <div className={styles.heroTopRow} data-anim="hero">
+            <p className={styles.newsKicker}>{labels.heroEyebrow}</p>
             <BlogLanguageSelector />
           </div>
-          <h1>{labels.heroTitle}</h1>
-          <p className={styles.heroSub}>{labels.heroSub}</p>
+          <h1 data-anim="hero">{labels.heroTitle}</h1>
+          <p className={styles.heroSub} data-anim="hero">{labels.heroSub}</p>
 
-          <div className={styles.toolbar}>
+          <div className={styles.toolbar} data-anim="hero">
             <nav className={styles.filters} aria-label={labels.filterBySection}>
               {sectionValues.map((value) => (
                 <button
@@ -198,57 +264,43 @@ export default function BlogExplorer({
             <h2>{labels.articlesComingSoon}</h2>
             <p>{labels.comingSoonText}</p>
             <p>{labels.comingSoonQuestion}</p>
-            <a
-              className={styles.emptyCta}
-              href={whatsappLink("Hello Amity Node, I have a question about your services.")}
-              target="_blank"
-              rel="noreferrer noopener"
-            >
+            <a className={styles.emptyCta} href={whatsappLink("Hello Amity Node, I have a question about your services.")} target="_blank" rel="noreferrer noopener">
               {labels.chatWhatsApp}
             </a>
           </div>
         ) : filtered.length === 0 ? (
           <p className={styles.empty}>
             {labels.noMatch}{" "}
-            <button
-              type="button"
-              className={styles.resetButton}
-              onClick={() => {
-                setSection("all");
-                setCategory("all");
-                setSearch("");
-              }}
-            >
+            <button type="button" className={styles.resetButton} onClick={() => { setSection("all"); setCategory("all"); setSearch(""); }}>
               {labels.clearFilters}
             </button>
           </p>
         ) : (
-          <>
-            {featured && (
-              <div className={styles.bento}>
-                <PostCard post={featured} large />
-                <div className={styles.bentoStack}>
-                  {sidePost && <PostCard post={sidePost} />}
-                  <WhatsAppCtaCard />
-                </div>
+          <div className={styles.newsLayout}>
+            <div className={styles.newsFeed}>
+              {featured && <FeaturedPost post={featured} />}
+              {rows.map((post, i) => (
+                <FeedRow post={post} index={i} key={post._id} />
+              ))}
+            </div>
+            <aside className={styles.newsRail}>
+              <div className={styles.newsPopular} data-anim="reveal">
+                <p className={styles.newsKicker}>{labels.mostPopular}</p>
+                <ol>
+                  {posts.slice(0, 5).map((post) => (
+                    <li key={post._id}>
+                      <Link href={langHref(`/blog/${post.slug}`)}>
+                        {localizeSummary(post, lang).title}
+                      </Link>
+                    </li>
+                  ))}
+                </ol>
               </div>
-            )}
-            {gridPosts.length > 0 && (
-              <section className={styles.grid} aria-label={labels.moreArticles}>
-                {gridPosts.map((post) => (
-                  <PostCard post={post} key={post._id} />
-                ))}
-                {!featured && <WhatsAppCtaCard />}
-              </section>
-            )}
-            {!featured && gridPosts.length === 0 && (
-              <div className={styles.bento}>
-                <WhatsAppCtaCard />
-              </div>
-            )}
-          </>
+              <WhatsAppCtaCard />
+            </aside>
+          </div>
         )}
       </div>
-    </>
+    </div>
   );
 }

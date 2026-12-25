@@ -149,6 +149,7 @@ export type BlogLabels = {
   clearFilters: string;
   backToBlog: string;
   onThisPage: string;
+  mostPopular: string;
   tableOfContents: string;
   by: string;
   like: string;
@@ -218,6 +219,7 @@ export const blogLabels: Record<BlogLang, BlogLabels> = {
     clearFilters: "Clear filters",
     backToBlog: "Back to blog",
     onThisPage: "On this page",
+    mostPopular: "Most popular",
     tableOfContents: "Table of contents",
     by: "By",
     like: "Like",
@@ -291,6 +293,7 @@ export const blogLabels: Record<BlogLang, BlogLabels> = {
     clearFilters: "வடிகட்டிகளை நீக்குங்கள்",
     backToBlog: "வலைப்பதிவுக்குத் திரும்புங்கள்",
     onThisPage: "இந்தப் பக்கத்தில்",
+    mostPopular: "மிகவும் பிரபலமானவை",
     tableOfContents: "உள்ளடக்க அட்டவணை",
     by: "எழுதியவர்",
     like: "பிடிக்கும்",
@@ -364,6 +367,7 @@ export const blogLabels: Record<BlogLang, BlogLabels> = {
     clearFilters: "ഫിൽട്ടറുകൾ മായ്‌ക്കുക",
     backToBlog: "ബ്ലോഗിലേക്ക് മടങ്ങുക",
     onThisPage: "ഈ പേജിൽ",
+    mostPopular: "ഏറ്റവും ജനപ്രിയം",
     tableOfContents: "ഉള്ളടക്ക പട്ടിക",
     by: "എഴുതിയത്",
     like: "ഇഷ്ടം",
@@ -437,6 +441,7 @@ export const blogLabels: Record<BlogLang, BlogLabels> = {
     clearFilters: "مسح عوامل التصفية",
     backToBlog: "العودة إلى المدونة",
     onThisPage: "في هذه الصفحة",
+    mostPopular: "الأكثر قراءة",
     tableOfContents: "جدول المحتويات",
     by: "بقلم",
     like: "إعجاب",
