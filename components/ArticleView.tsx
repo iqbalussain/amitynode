@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { PortableTextBlock } from "@portabletext/types";
-import BlogPortableText, { extractHeadings } from "./BlogPortableText";
+import BlogPortableText, { extractHeadings, type Heading } from "./BlogPortableText";
 import { ArticleActions } from "./ArticleChrome";
 import RelatedServices from "./RelatedServices";
 import { BlogLanguageSelector, useBlogLanguage } from "./BlogLanguage";
@@ -72,6 +72,114 @@ function DockCards({ body }: { body: PortableTextBlock[] }) {
   );
 }
 
+
+
+/**
+ * Floating topic dock (Seyed, 2026-12-25): the article's topics/headings
+ * in a macOS-style dock — sticky side dock on desktop, fixed bottom dock
+ * on mobile. Scrollspy highlights the topic currently being read, a
+ * progress bar fills as the article is read, clicking a topic smooth-
+ * scrolls to it, and hover magnifies the item + neighbours (CSS).
+ * RTL-safe via logical properties; reduced-motion turns animation off.
+ */
+function TopicDock({ headings, label }: { headings: Heading[]; label: string }) {
+  const [activeId, setActiveId] = useState<string>(headings[0]?.id ?? "");
+  const [progress, setProgress] = useState(0);
+  const itemsRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const probe = window.scrollY + 170;
+      let current = headings[0]?.id ?? "";
+      for (const heading of headings) {
+        const el = document.getElementById(heading.id);
+        if (el && el.getBoundingClientRect().top + window.scrollY <= probe) current = heading.id;
+      }
+      setActiveId(current);
+      const doc = document.documentElement;
+      const max = doc.scrollHeight - window.innerHeight;
+      setProgress(max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0);
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [headings]);
+
+  // Keep the active topic visible inside the (mobile, horizontal) dock.
+  useEffect(() => {
+    const box = itemsRef.current;
+    const active = box?.querySelector<HTMLElement>("[data-active='true']");
+    if (!box || !active || box.scrollWidth <= box.clientWidth) return;
+    box.scrollTo({
+      left: active.offsetLeft - box.clientWidth / 2 + active.clientWidth / 2,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    });
+  }, [activeId]);
+
+  // GSAP dock entrance (skipped under reduced motion).
+  const dockRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let cancelled = false;
+    let tween: { kill: () => void } | undefined;
+    import("gsap").then(({ gsap }) => {
+      if (cancelled || !dockRef.current) return;
+      tween = gsap.from(dockRef.current, {
+        y: 26, opacity: 0, duration: 0.7, ease: "back.out(1.6)", delay: 0.25,
+        clearProps: "transform,opacity",
+      });
+    });
+    return () => { cancelled = true; tween?.kill(); };
+  }, []);
+
+  const go = (event: React.MouseEvent, id: string) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    event.preventDefault();
+    el.scrollIntoView({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+      block: "start",
+    });
+    window.history.replaceState(window.history.state, "", `#${id}`);
+    setActiveId(id);
+  };
+
+  return (
+    <nav ref={dockRef} className={styles.topicDock} aria-label={label}>
+      <div className={styles.dockProgress} aria-hidden="true">
+        <span style={{ transform: `scaleX(${progress})` }} />
+      </div>
+      <strong className={styles.dockLabel}>{label}</strong>
+      <div className={styles.dockItems} ref={itemsRef}>
+        {headings.map((heading, i) => {
+          const active = heading.id === activeId;
+          return (
+            <a
+              key={heading.id}
+              href={`#${heading.id}`}
+              data-active={active}
+              aria-current={active ? "true" : undefined}
+              title={heading.text}
+              className={`${styles.dockItem} ${heading.level === 3 ? styles.dockItemSub : ""} ${active ? styles.dockItemActive : ""}`}
+              onClick={(event) => go(event, heading.id)}
+            >
+              <span className={styles.dockNum} aria-hidden="true">{i + 1}</span>
+              <span className={styles.dockText}>{heading.text.replace(/^\d+[.)]\s*/, "")}</span>
+            </a>
+          );
+        })}
+      </div>
+    </nav>
+  );
+}
 
 /**
  * One-link share landing (?choose=1): banner, title and description first,
@@ -253,14 +361,7 @@ export default function ArticleView({
         </header>
 
         {headings.length >= 2 && (
-          <nav className={styles.toc} aria-label={labels.tableOfContents}>
-            <strong>{labels.onThisPage}</strong>
-            <div className={styles.tocLinks}>
-              {headings.map((heading) => (
-                <a key={heading.id} href={`#${heading.id}`}>{heading.text}</a>
-              ))}
-            </div>
-          </nav>
+          <TopicDock headings={headings} label={labels.onThisPage} />
         )}
 
         <div className={styles.articleMain}>
